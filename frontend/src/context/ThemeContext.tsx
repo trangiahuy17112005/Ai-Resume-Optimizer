@@ -7,17 +7,13 @@ import {
   useCallback,
   type PropsWithChildren,
   type ReactElement,
-  type Dispatch,
-  type SetStateAction,
 } from "react";
 
-// Define the allowed theme values
 type Theme = "light" | "dark";
 
-// Define the data and functions provided by ThemeContext
 interface ThemeContextValue {
   theme: Theme;
-  setTheme: Dispatch<SetStateAction<Theme>>;
+  setTheme: (theme: Theme) => void;
   toggle: () => void;
 }
 
@@ -56,10 +52,8 @@ export function ThemeProvider({
 
   // Switch between light and dark themes
   const toggle = useCallback((): void => {
-    setTheme((currentTheme) =>
-      currentTheme === "light" ? "dark" : "light"
-    );
-  }, []);
+    setTheme(theme === "light" ? "dark" : "light");
+  }, [theme]);
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme, toggle }}>
