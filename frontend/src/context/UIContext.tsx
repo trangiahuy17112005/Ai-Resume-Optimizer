@@ -22,10 +22,6 @@ import {
 
 import { cn } from "../lib/utils";
 
-// =========================
-// 1. Types
-// =========================
-
 type ToastVariant = "success" | "error" | "info";
 
 interface ToastItem {
@@ -42,7 +38,9 @@ interface ToastOptions {
   duration?: number;
 }
 
-type ToastExtraOptions = Pick<ToastOptions, "duration">;
+interface ToastExtraOptions {
+  duration?: number;
+}
 
 interface ToastFunction {
   (options?: ToastOptions): number;
