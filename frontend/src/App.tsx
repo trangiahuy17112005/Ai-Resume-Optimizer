@@ -1,10 +1,32 @@
+
+import { RouterProvider } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+import { AuthProvider } from "./context/AuthContext";
+import { ThemeProvider } from "./context/ThemeContext";
+import { UIProvider } from "./context/UIContext";
+import { router } from "./routes";
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      refetchOnWindowFocus: false,
+      staleTime: 30_000,
+    },
+  },
+});
+
 export default function App() {
   return (
-    <div className="p-6">
-      <div className="bg-card border border-line rounded-xl p-6">
-        <h1 className="text-2xl font-bold text-primary">CV Checker</h1>
-        <p className="text-muted">Khung frontend đã sẵn sàng.</p>
-      </div>
-    </div>
-  )
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <UIProvider>
+          <AuthProvider>
+            <RouterProvider router={router} />
+          </AuthProvider>
+        </UIProvider>
+      </ThemeProvider>
+    </QueryClientProvider>
+  );
 }
