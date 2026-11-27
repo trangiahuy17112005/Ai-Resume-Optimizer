@@ -4,8 +4,8 @@ import { motion } from "framer-motion";
 import { Menu, X, ArrowRight } from "lucide-react";
 import type { ReactElement } from "react";
 
-import AILogo from "@/components/layout/AILogo";
-import { cn } from "@/lib/utils";
+import AILogo from "../layout/AILogo";
+import { cn } from "../../lib/utils";
 
 interface NavLink {
   label: string;

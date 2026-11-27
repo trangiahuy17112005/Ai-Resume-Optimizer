@@ -340,6 +340,7 @@ interface ParsedSections {
 }
 
 interface ResumeVersionWithSections {
+  id?: string;
   parsedSections?: ParsedSections;
 }
 
@@ -404,20 +405,25 @@ export function ResumeDocument({
   version,
   title,
 }: ResumeDocumentProps): ReactElement {
-  const p = version?.parsedSections ?? {};
-  const basics = p.basics ?? {};
+  const p = (version && version.parsedSections) || {};
+  const basics = p.basics || {};
 
-  const displayName = basics.name?.trim() || user?.name || "Your Name";
-  const displayEmail = basics.email?.trim() || user?.email || "";
+  const basicsName = basics.name ? basics.name.trim() : "";
+  const userName = user ? user.name : "";
+  const displayName = basicsName || userName || "Your Name";
 
-  const links = basics.links ?? [];
-  const experience = p.experience ?? [];
-  const projects = p.projects ?? [];
-  const education = p.education ?? [];
-  const skills = p.skills ?? [];
-  const certifications = p.certifications ?? [];
-  const languages = p.languages ?? [];
-  const interests = p.interests ?? [];
+  const basicsEmail = basics.email ? basics.email.trim() : "";
+  const userEmail = user ? user.email : "";
+  const displayEmail = basicsEmail || userEmail || "";
+
+  const links = basics.links ? basics.links : [];
+  const experience = p.experience ? p.experience : [];
+  const projects = p.projects ? p.projects : [];
+  const education = p.education ? p.education : [];
+  const skills = p.skills ? p.skills : [];
+  const certifications = p.certifications ? p.certifications : [];
+  const languages = p.languages ? p.languages : [];
+  const interests = p.interests ? p.interests : [];
 
   return (
     <Document title={title || displayName || "Resume"} author={displayName}>
@@ -478,7 +484,7 @@ export function ResumeDocument({
                     {exp.location || ""}
                   </Text>
                 )}
-                {(exp.bullets ?? []).map((b, j) => (
+                {(exp.bullets ? exp.bullets : []).map((b, j) => (
                   <Bullet key={j}>{b}</Bullet>
                 ))}
               </View>
@@ -494,14 +500,14 @@ export function ResumeDocument({
               <View key={i} style={styles.projItem} wrap={false}>
                 <View style={styles.projHeader}>
                   <Text style={styles.projName}>{proj.name}</Text>
-                  {proj.tech?.length ? (
+                  {proj.tech && proj.tech.length > 0 ? (
                     <Text style={styles.projTech}>{proj.tech.join(" · ")}</Text>
                   ) : null}
                 </View>
                 {proj.description ? (
                   <Text style={styles.projDesc}>{proj.description}</Text>
                 ) : null}
-                {proj.links?.length ? (
+                {proj.links && proj.links.length > 0 ? (
                   <View style={styles.projLinks}>
                     {proj.links.map((l, j) => (
                       <Link key={j} src={l.url} style={styles.projLink}>

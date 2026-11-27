@@ -118,7 +118,11 @@ export function CommandPalette({
       setQuery("");
       setActiveIdx(0);
       // focus after the modal mounts
-      const t = setTimeout(() => inputRef.current?.focus(), 30);
+      const t = setTimeout(() => {
+        if (inputRef.current) {
+          inputRef.current.focus();
+        }
+      }, 30);
       return () => clearTimeout(t);
     }
   }, [open]);
@@ -153,8 +157,14 @@ export function CommandPalette({
   }, [query]);
 
   useEffect((): void => {
-    const el = listRef.current?.querySelector(`[data-idx="${activeIdx}"]`);
-    el?.scrollIntoView({ block: "nearest" });
+    if (listRef.current) {
+      const el = listRef.current.querySelector<HTMLElement>(
+        `[data-idx="${activeIdx}"]`
+      );
+      if (el) {
+        el.scrollIntoView({ block: "nearest" });
+      }
+    }
   }, [activeIdx]);
 
   function handleKeyDown(e: KeyboardEvent<HTMLInputElement>): void {

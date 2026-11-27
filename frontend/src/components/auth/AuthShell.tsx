@@ -196,7 +196,7 @@ export function AuthField({
   icon: Icon,
 }: AuthFieldProps): ReactElement {
   const generatedId = useId();
-  const inputId = id ?? generatedId;
+  const inputId = id ? id : generatedId;
 
   return (
     <div>
@@ -214,7 +214,7 @@ export function AuthField({
           onChange={(event: ChangeEvent<HTMLInputElement>): void =>
             onChange(event.target.value)
           }
-          placeholder={placeholder ?? " "}
+          placeholder={placeholder ? placeholder : " "}
           autoComplete={autoComplete}
           required={required}
           minLength={minLength}

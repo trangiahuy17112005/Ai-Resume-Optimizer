@@ -114,8 +114,9 @@ function ActionRow({
 
 export function Sidebar(): ReactElement {
   const { user, logout } = useAuth();
-  const displayName = user?.name || "Account";
-  const displayEmail = user?.email || "";
+  const displayName = (user && user.name) || "Account";
+  const displayEmail = (user && user.email) || "";
+  const userInitial = user && user.name ? user.name.charAt(0).toUpperCase() : "R";
 
   return (
     <aside
@@ -167,7 +168,7 @@ export function Sidebar(): ReactElement {
           )}
         >
           <div className="h-10 w-10 rounded-full bg-[var(--accent-soft)] text-[var(--accent-strong)] font-semibold flex items-center justify-center text-sm ring-2 ring-[var(--surface)] shrink-0">
-            {user?.name?.[0]?.toUpperCase() || "R"}
+            {userInitial}
           </div>
           <div
             className={cn(
