@@ -3,16 +3,16 @@ import type { UseQueryResult } from "@tanstack/react-query";
 
 import { analyticsApi } from "../services/analytics";
 import type {
-  ActivityItem,
-  Insight,
+  HistoryData,
+  InsightsData,
   VersionItem,
 } from "../services/analytics";
 
 // Fetch the insight cards for the insights page
-export function useInsights(): UseQueryResult<Insight[]> {
+export function useInsights(): UseQueryResult<InsightsData> {
   return useQuery({
     queryKey: ["analytics", "insights"],
-    queryFn: (): Promise<Insight[]> => analyticsApi.insights(),
+    queryFn: (): Promise<InsightsData> => analyticsApi.insights(),
   });
 }
 
@@ -25,9 +25,9 @@ export function useAllVersions(): UseQueryResult<VersionItem[]> {
 }
 
 // Fetch the activity history for the history page
-export function useHistory(): UseQueryResult<ActivityItem[]> {
+export function useHistory(): UseQueryResult<HistoryData> {
   return useQuery({
     queryKey: ["analytics", "history"],
-    queryFn: (): Promise<ActivityItem[]> => analyticsApi.history(),
+    queryFn: (): Promise<HistoryData> => analyticsApi.history(),
   });
 }

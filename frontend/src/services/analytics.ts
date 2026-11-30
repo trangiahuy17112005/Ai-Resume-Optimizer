@@ -45,6 +45,62 @@ export interface ActivityItem {
   subtitle: string;
   label: string;
   at: Date;
+  resumeId?: string;
+}
+
+export interface HistoryTotals {
+  all: number;
+  upload: number;
+  analyze: number;
+  rewrite: number;
+}
+
+export interface HistoryData {
+  events: ActivityItem[];
+  totals: HistoryTotals;
+}
+
+export interface ScoreTrendPoint {
+  at: Date;
+  score: number;
+  resumeTitle: string;
+}
+
+export interface BestScore {
+  value: number;
+  resumeTitle: string;
+}
+
+export interface KeywordCount {
+  keyword: string;
+  count: number;
+}
+
+export interface IssueFrequency {
+  title: string;
+  severity: "low" | "medium" | "high";
+  count: number;
+}
+
+export interface ResumeInsightRow {
+  resumeId: string;
+  title: string;
+  latestScore: number;
+  bestScore: number;
+  improvement: number;
+  analysesCount: number;
+}
+
+export interface InsightsData {
+  empty: boolean;
+  averageScore: number;
+  bestScore: BestScore;
+  totalAnalyses: number;
+  scoreTrend: ScoreTrendPoint[];
+  topIssues: IssueFrequency[];
+  topMissingKeywords: KeywordCount[];
+  topPresentKeywords: KeywordCount[];
+  resumePerformance: ResumeInsightRow[];
 }
 
 export interface ProfileStat {
@@ -62,8 +118,8 @@ export interface Insight {
 }
 
 export const analyticsApi = {
-  // insights: () => apiClient.get<Insight[]>("/insights").then((r) => r.data),
-  insights: async (): Promise<Insight[]> => {
+  // insights: () => apiClient.get<InsightsData>("/insights").then((r) => r.data),
+  insights: async (): Promise<InsightsData> => {
     await mockDelay();
     return mockInsights;
   },
@@ -74,8 +130,8 @@ export const analyticsApi = {
     return mockAllVersions;
   },
 
-  // history: () => apiClient.get<ActivityItem[]>("/history").then((r) => r.data),
-  history: async (): Promise<ActivityItem[]> => {
+  // history: () => apiClient.get<HistoryData>("/history").then((r) => r.data),
+  history: async (): Promise<HistoryData> => {
     await mockDelay();
     return mockHistory;
   },
