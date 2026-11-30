@@ -48,7 +48,7 @@ function readLastSeen(): number {
 export function NotificationsPopover(): ReactElement {
   const navigate = useNavigate();
   const { data } = useHistory();
-  const events: ActivityItem[] = (data || []).slice(0, MAX_ITEMS);
+  const events: ActivityItem[] = (data ? data.events : []).slice(0, MAX_ITEMS);
 
   const [open, setOpen] = useState(false);
   const [lastSeen, setLastSeen] = useState(readLastSeen);
