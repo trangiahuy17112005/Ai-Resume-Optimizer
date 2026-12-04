@@ -108,15 +108,6 @@ export interface ProfileStat {
   value: number;
 }
 
-export interface Insight {
-  id: string;
-  title: string;
-  description: string;
-  score: number;
-  severity: "low" | "medium" | "high";
-  createdAt: Date;
-}
-
 export const analyticsApi = {
   // insights: () => apiClient.get<InsightsData>("/insights").then((r) => r.data),
   insights: async (): Promise<InsightsData> => {

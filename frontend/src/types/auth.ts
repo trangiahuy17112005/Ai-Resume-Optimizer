@@ -8,8 +8,8 @@ export interface RegisterCredentials {
   name: string;
   email: string;
   password: string;
-  confirmPassword: string;
-  agreeTerms: boolean;
+  confirmPassword?: string;
+  agreeTerms?: boolean;
 }
 
 export interface User {
