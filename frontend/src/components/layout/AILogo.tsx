@@ -1,10 +1,18 @@
 import { motion } from "framer-motion";
 import type { ReactElement } from "react";
 
-const AILogo = (): ReactElement => {
+interface AILogoProps {
+  size?: number;
+}
+
+const AILogo = ({ size = 48 }: AILogoProps): ReactElement => {
+  const innerSize = size - 10;
+  const diamondSize = Math.round(size * 0.375);
+
   return (
     <div
-      className="relative h-12 w-12 flex items-center justify-center"
+      className="relative flex items-center justify-center"
+      style={{ width: size, height: size }}
       aria-label="AI is online"
     >
       {/* Soft outer halo glow — breathes */}
@@ -33,7 +41,10 @@ const AILogo = (): ReactElement => {
       </div>
 
       {/* Inner card (creates the ring frame) */}
-      <div className="relative h-[38px] w-[38px] rounded-[12px] bg-[var(--surface)] flex items-center justify-center overflow-hidden shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)]">
+      <div
+        className="relative rounded-[12px] bg-[var(--surface)] flex items-center justify-center overflow-hidden shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)]"
+        style={{ width: innerSize, height: innerSize }}
+      >
         {/* Soft inner gradient backdrop */}
         <motion.div
           className="absolute inset-0"
@@ -47,8 +58,10 @@ const AILogo = (): ReactElement => {
 
         {/* Shimmering diamond */}
         <motion.div
-          className="relative h-[18px] w-[18px] rounded-[4px]"
+          className="relative rounded-[4px]"
           style={{
+            width: diamondSize,
+            height: diamondSize,
             background:
               "linear-gradient(135deg, #5B7C6A 0%, #2F4A3A 50%, #5B7C6A 100%)",
             backgroundSize: "200% 200%",

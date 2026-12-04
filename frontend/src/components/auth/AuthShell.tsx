@@ -20,13 +20,13 @@ type ButtonType = "button" | "submit";
 
 interface AuthShellProps {
   children: ReactNode;
-  headline: string;
-  subhead: string;
+  headline: ReactNode;
+  subhead: ReactNode;
 }
 
 interface BrandPanelProps {
-  headline: string;
-  subhead: string;
+  headline: ReactNode;
+  subhead: ReactNode;
 }
 
 interface AuthFieldProps {
