@@ -25,7 +25,7 @@ export function HeroSection(): ReactElement {
               transition={{ duration: 0.6 }}
               className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/8 border border-white/10 backdrop-blur-md"
             >
-              <Sparkles size={12} className="text-[#B6CFC0]" />
+              <Sparkles size={12} className="text-[#BFDBFE]" />
               <span className="text-[11px] tracking-wide text-white/85 uppercase font-semibold">
                 Now scoring against ATS 2026 criteria
               </span>
@@ -39,11 +39,11 @@ export function HeroSection(): ReactElement {
             >
               Beat the ATS.
               <br />
-              <span className="text-white/50">Land more</span>{" "}
+              <span className="text-white/75">Land more</span>{" "}
               <span
                 style={{
                   backgroundImage:
-                    "linear-gradient(120deg, #B6CFC0 0%, #8FB39C 55%, #5B7C6A 100%)",
+                    "linear-gradient(120deg, #FFFFFF 0%, #DBEAFE 55%, #BFDBFE 100%)",
                   WebkitBackgroundClip: "text",
                   backgroundClip: "text",
                   WebkitTextFillColor: "transparent",
@@ -58,7 +58,7 @@ export function HeroSection(): ReactElement {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.15 }}
-              className="text-white/65 text-base sm:text-lg lg:text-[19px] mt-6 max-w-[540px] leading-relaxed"
+              className="text-white/80 text-base sm:text-lg lg:text-[19px] mt-6 max-w-[540px] leading-relaxed"
             >
               Upload your resume. Get an instant ATS score, fixable issues, and
               AI-rewritten bullets that actually sound like you — built for
@@ -73,10 +73,10 @@ export function HeroSection(): ReactElement {
             >
               <Link
                 to="/register"
-                className="group relative inline-flex items-center gap-2 h-12 px-5 rounded-full font-semibold text-[14px] text-white shadow-[0_10px_30px_-8px_rgba(143,179,156,0.5)] transition-all hover:shadow-[0_14px_36px_-8px_rgba(143,179,156,0.7)] active:scale-[0.98]"
+                className="group relative inline-flex items-center gap-2 h-12 px-5 rounded-full font-semibold text-[14px] text-white shadow-[0_10px_30px_-8px_rgba(96,165,250,0.5)] transition-all hover:shadow-[0_14px_36px_-8px_rgba(96,165,250,0.7)] active:scale-[0.98]"
                 style={{
                   background:
-                    "linear-gradient(135deg, #8FB39C 0%, #5B7C6A 55%, #2F4A3A 100%)",
+                    "linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 55%, var(--color-primary-strong) 100%)",
                 }}
               >
                 <span
@@ -106,10 +106,10 @@ export function HeroSection(): ReactElement {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.6, delay: 0.4 }}
-              className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-8 text-[12px] text-white/55"
+              className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-8 text-[12px] text-white/70"
             >
               <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck size={13} className="text-[#8FB39C]" />
+                <ShieldCheck size={13} className="text-[#60A5FA]" />
                 No credit card required
               </span>
               <span className="inline-flex items-center gap-1.5">

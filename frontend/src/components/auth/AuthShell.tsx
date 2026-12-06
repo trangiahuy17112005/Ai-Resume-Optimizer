@@ -1,5 +1,4 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { Sparkles } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useId } from "react";
 import type { ChangeEvent, ReactElement, ReactNode } from "react";
@@ -10,7 +9,7 @@ const NOISE_DATA_URI =
   "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='3'/></filter><rect width='180' height='180' filter='url(%23n)' opacity='0.9'/></svg>\")";
 
 const PANEL_BACKGROUND =
-  "linear-gradient(140deg, #0f172a 0%, var(--color-primary-strong) 38%, #172554 72%, #0b1120 100%)";
+  "linear-gradient(140deg, #1e3a8a 0%, var(--color-primary) 42%, var(--color-primary-hover) 72%, #1e40af 100%)";
 
 const BUTTON_BACKGROUND =
   "linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 55%, var(--color-primary-strong) 100%)";
@@ -140,7 +139,7 @@ function BrandPanel({ headline, subhead }: BrandPanelProps): ReactElement {
         className="absolute inset-0 pointer-events-none"
         style={{
           boxShadow:
-            "inset 0 0 120px 20px color-mix(in srgb, #000 35%, transparent)",
+            "inset 0 0 120px 20px color-mix(in srgb, #1e3a8a 20%, transparent)",
         }}
       />
 
@@ -152,7 +151,6 @@ function BrandPanel({ headline, subhead }: BrandPanelProps): ReactElement {
           className="px-10 xl:px-16"
         >
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/8 border border-white/10 backdrop-blur-md">
-            <Sparkles size={12} className="text-white/80" aria-hidden="true" />
             <span className="text-[11px] tracking-wide text-white/80 uppercase font-semibold">
               AI Resume Roaster
             </span>
@@ -169,7 +167,7 @@ function BrandPanel({ headline, subhead }: BrandPanelProps): ReactElement {
             {headline}
           </h2>
 
-          <p className="text-white/65 text-base xl:text-lg mt-6 max-w-md leading-relaxed">
+          <p className="text-white/75 text-base xl:text-lg mt-6 max-w-md leading-relaxed">
             {subhead}
           </p>
         </motion.div>

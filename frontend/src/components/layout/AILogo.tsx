@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { motion } from "framer-motion";
 import type { ReactElement } from "react";
 
@@ -7,13 +8,17 @@ interface AILogoProps {
 
 const AILogo = ({ size = 48 }: AILogoProps): ReactElement => {
   const innerSize = size - 10;
-  const diamondSize = Math.round(size * 0.375);
+  const iconSize = Math.round(size * 0.46);
+  const uid = useId().replace(/:/g, "");
+  const gradientId = `${uid}-g`;
+  const sheenId = `${uid}-s`;
+  const clipId = `${uid}-c`;
 
   return (
     <div
       className="relative flex items-center justify-center"
       style={{ width: size, height: size }}
-      aria-label="AI is online"
+      aria-hidden="true"
     >
       {/* Soft outer halo glow — breathes */}
       <motion.div
@@ -33,7 +38,7 @@ const AILogo = ({ size = 48 }: AILogoProps): ReactElement => {
           className="absolute -inset-1/2"
           style={{
             background:
-              "conic-gradient(from 0deg, #2F4A3A, #5B7C6A, #A8C4B3, #5B7C6A, #2F4A3A)",
+              "conic-gradient(from 0deg, var(--accent-hover), var(--accent), var(--accent-soft), var(--accent), var(--accent-hover))",
           }}
           animate={{ rotate: 360 }}
           transition={{ duration: 4.5, repeat: Infinity, ease: "linear" }}
@@ -56,29 +61,113 @@ const AILogo = ({ size = 48 }: AILogoProps): ReactElement => {
           transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
         />
 
-        {/* Shimmering diamond */}
+        {/* Facet-lit resume document, gently bobbing */}
         <motion.div
-          className="relative rounded-[4px]"
-          style={{
-            width: diamondSize,
-            height: diamondSize,
-            background:
-              "linear-gradient(135deg, #5B7C6A 0%, #2F4A3A 50%, #5B7C6A 100%)",
-            backgroundSize: "200% 200%",
-            rotate: 45,
-          }}
-          animate={{
-            backgroundPosition: ["0% 0%", "100% 100%", "0% 0%"],
-            scale: [1, 1.12, 1],
-            rotate: [45, 60, 45],
-          }}
+          className="relative flex items-center justify-center"
+          animate={{ scale: [1, 1.06, 1], y: [0, -1, 0] }}
           transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
-        />
+        >
+          <svg
+            width={iconSize}
+            height={iconSize}
+            viewBox="0 0 24 24"
+            fill="none"
+          >
+            <defs>
+              <linearGradient
+                id={gradientId}
+                x1="4"
+                y1="3"
+                x2="20"
+                y2="21"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop stopColor="var(--color-primary)" />
+                <stop offset="1" stopColor="var(--color-primary-hover)" />
+              </linearGradient>
+
+              <linearGradient id={sheenId} x1="0" y1="0" x2="0" y2="1">
+                <stop stopColor="#ffffff" stopOpacity="0.35" />
+                <stop offset="0.6" stopColor="#ffffff" stopOpacity="0" />
+              </linearGradient>
+
+              <clipPath id={clipId}>
+                <path d="M6.3 3H13.7L18.7 8V18.6A2.4 2.4 0 0 1 16.3 21H6.3A2.4 2.4 0 0 1 3.9 18.6V5.4A2.4 2.4 0 0 1 6.3 3Z" />
+              </clipPath>
+            </defs>
+
+            {/* Filled resume page — cut corner ready for the fold */}
+            <path
+              d="M6.3 3H13.7L18.7 8V18.6A2.4 2.4 0 0 1 16.3 21H6.3A2.4 2.4 0 0 1 3.9 18.6V5.4A2.4 2.4 0 0 1 6.3 3Z"
+              fill={`url(#${gradientId})`}
+            />
+
+            {/* Glossy sheen — brightens like the primary button */}
+            <rect
+              x="0"
+              y="0"
+              width="24"
+              height="24"
+              fill={`url(#${sheenId})`}
+              clipPath={`url(#${clipId})`}
+            />
+
+            {/* Folded gem facet at the corner */}
+            <path
+              d="M13.7 3V8H18.7Z"
+              fill="var(--surface)"
+              fillOpacity="0.42"
+            />
+
+            {/* Knockout resume lines */}
+            <path
+              d="M6.6 10.8h7.3"
+              stroke="var(--surface)"
+              strokeOpacity="0.95"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+            <path
+              d="M6.6 13.7h7.3"
+              stroke="var(--surface)"
+              strokeOpacity="0.72"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+            <path
+              d="M6.6 16.6h4.5"
+              stroke="var(--surface)"
+              strokeOpacity="0.55"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+
+            {/* Evaluation badge — the CV is checked / scored */}
+            <circle
+              cx="18.4"
+              cy="18"
+              r="3.5"
+              fill="var(--surface)"
+              stroke={`url(#${gradientId})`}
+              strokeWidth="1.4"
+            />
+            <path
+              d="M16.7 18.1l1.15 1.15 2.15-2.35"
+              stroke={`url(#${gradientId})`}
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </motion.div>
 
         {/* Inner highlight sparkle */}
         <motion.div
-          className="absolute h-[3px] w-[3px] rounded-full bg-white"
-          style={{ boxShadow: "0 0 6px rgba(255,255,255,0.9)" }}
+          className="absolute h-[3px] w-[3px] rounded-full"
+          style={{
+            background: "var(--accent)",
+            boxShadow: "0 0 6px var(--accent)",
+          }}
           animate={{
             opacity: [0, 1, 0],
             top: ["28%", "42%", "62%"],
@@ -89,8 +178,11 @@ const AILogo = ({ size = 48 }: AILogoProps): ReactElement => {
 
         {/* Tiny second sparkle, offset timing */}
         <motion.div
-          className="absolute h-[2px] w-[2px] rounded-full bg-white"
-          style={{ boxShadow: "0 0 4px rgba(255,255,255,0.8)" }}
+          className="absolute h-[2px] w-[2px] rounded-full"
+          style={{
+            background: "var(--accent)",
+            boxShadow: "0 0 4px var(--accent)",
+          }}
           animate={{
             opacity: [0, 1, 0],
             top: ["58%", "30%", "60%"],

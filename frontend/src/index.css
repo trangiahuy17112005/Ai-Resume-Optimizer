@@ -9,10 +9,15 @@
 
 @theme {
   /* primary theme */
-  --color-primary: #2563eb;
-  --color-primary-hover: #1d4ed8;
-  --color-primary-strong: #1e3a8a;
-  --color-primary-soft: #dbeafe;
+  --color-brand-700: #1d4ed8; /* blue-700 — đậm */
+  --color-brand-600: #2563eb; /* blue-600 — chính */
+  --color-brand-500: #3b82f6; /* blue-500 — sáng */
+  --color-brand-100: #dbeafe; /* nền xanh nhạt */
+
+  --color-primary: var(--color-brand-600);
+  --color-primary-hover: var(--color-brand-700);
+  --color-primary-strong: var(--color-brand-700);
+  --color-primary-soft: var(--color-brand-100);
 
   /* background, text, border colors */
   --color-page: var(--bg);

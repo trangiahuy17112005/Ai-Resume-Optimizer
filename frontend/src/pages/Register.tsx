@@ -43,13 +43,7 @@ export default function Register(): ReactElement {
     setErr("");
     setLoading(true);
     try {
-      await register({
-        name: form.name,
-        email: form.email,
-        password: form.password,
-        confirmPassword: form.password,
-        agreeTerms: true,
-      });
+      await register(form);
       nav("/dashboard");
     } catch (error: unknown) {
       setErr(messageFrom(error, "Registration failed"));
@@ -60,7 +54,15 @@ export default function Register(): ReactElement {
 
   return (
     <AuthShell
-      headline="Your resume, intelligently sharpened."
+      headline={
+        <>
+          Your resume,
+          <br />
+          <em style={{ fontStyle: "italic" }}>
+            intelligently sharpened.
+          </em>
+        </>
+      }
       subhead="Drop your PDF, get an ATS score, fix what's weak, and land interviews — powered by AI."
     >
       <motion.div
@@ -69,7 +71,7 @@ export default function Register(): ReactElement {
         transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
       >
         <div className="mb-12">
-          <AILogo />
+          <AILogo size={48} />
         </div>
 
         <h1 className="font-display text-[34px] font-semibold tracking-tight text-[var(--ink)] leading-[1.05]">
@@ -138,7 +140,7 @@ export default function Register(): ReactElement {
           Already have an account?{" "}
           <Link
             to="/login"
-            className="text-[var(--accent-strong)] font-semibold hover:underline"
+            className="text-[var(--accent)] font-semibold hover:text-[var(--accent-hover)] hover:underline"
           >
             Sign in
           </Link>

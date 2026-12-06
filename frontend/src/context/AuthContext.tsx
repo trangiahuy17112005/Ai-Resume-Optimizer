@@ -57,8 +57,30 @@ export function AuthProvider({
 
   // Check authentication status when the provider mounts
   useEffect(() => {
-    refresh();
-  }, [refresh]);
+    let active = true;
+
+    (async () => {
+      try {
+        const { user: currentUser } = await authApi.me();
+
+        if (active) {
+          setUser(currentUser);
+        }
+      } catch {
+        if (active) {
+          setUser(null);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Log in a user
   const login = useCallback(

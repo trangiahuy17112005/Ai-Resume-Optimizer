@@ -42,9 +42,7 @@ interface ToastExtraOptions {
   duration?: number;
 }
 
-interface ToastFunction {
-  (options?: ToastOptions): number;
-
+interface ToastApi {
   success: (
     title?: string,
     description?: string,
@@ -65,7 +63,7 @@ interface ToastFunction {
 }
 
 interface UIContextValue {
-  toast: ToastFunction;
+  toast: ToastApi;
   dismiss: (id: number) => void;
 }
 
@@ -176,53 +174,54 @@ export function UIProvider({
   );
 
   // Convenience helpers
-  const toast = useMemo<ToastFunction>(
-    () =>
-      Object.assign(createToast, {
-        success: (
-          title?: string,
-          description?: string,
-          opts?: ToastExtraOptions
-        ) =>
-          createToast({
-            title,
-            description,
-            variant: "success",
-            ...opts,
-          }),
+  const toast = useMemo<ToastApi>(
+    () => ({
+      success: (
+        title?: string,
+        description?: string,
+        opts?: ToastExtraOptions
+      ) =>
+        createToast({
+          title,
+          description,
+          variant: "success",
+          ...opts,
+        }),
 
-        error: (
-          title?: string,
-          description?: string,
-          opts?: ToastExtraOptions
-        ) =>
-          createToast({
-            title,
-            description,
-            variant: "error",
-            ...opts,
-          }),
+      error: (
+        title?: string,
+        description?: string,
+        opts?: ToastExtraOptions
+      ) =>
+        createToast({
+          title,
+          description,
+          variant: "error",
+          ...opts,
+        }),
 
-        info: (
-          title?: string,
-          description?: string,
-          opts?: ToastExtraOptions
-        ) =>
-          createToast({
-            title,
-            description,
-            variant: "info",
-            ...opts,
-          }),
-      }),
+      info: (
+        title?: string,
+        description?: string,
+        opts?: ToastExtraOptions
+      ) =>
+        createToast({
+          title,
+          description,
+          variant: "info",
+          ...opts,
+        }),
+    }),
     [createToast]
   );
 
   // Cleanup timers when provider unmounts
   useEffect(() => {
+    const timerMap = timers.current;
+
     return () => {
-      timers.current.forEach((timer) => clearTimeout(timer));
-      timers.current.clear();
+      timerMap.forEach((timer) => clearTimeout(timer));
+      timerMap.clear();
     };
   }, []);
 
@@ -239,7 +238,7 @@ export function UIProvider({
 // 6. Custom Hooks
 // =========================
 
-export function useToast(): ToastFunction {
+export function useToast(): ToastApi {
   const ctx = useContext(UIContext);
 
   if (!ctx) {

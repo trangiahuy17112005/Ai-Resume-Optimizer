@@ -94,7 +94,7 @@ export default function Login(): ReactElement {
             extra={
               <button
                 type="button"
-                className="text-xs text-[var(--accent-strong)] font-semibold hover:underline"
+                className="text-xs text-[var(--accent)] font-semibold hover:text-[var(--accent-hover)] hover:underline"
               >
                 Forgot?
               </button>
@@ -123,7 +123,7 @@ export default function Login(): ReactElement {
           Don't have an account?{" "}
           <Link
             to="/register"
-            className="text-[var(--accent-strong)] font-semibold hover:underline"
+            className="text-[var(--accent)] font-semibold hover:text-[var(--accent-hover)] hover:underline"
           >
             Create one
           </Link>

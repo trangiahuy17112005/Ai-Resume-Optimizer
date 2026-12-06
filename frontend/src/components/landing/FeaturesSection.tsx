@@ -92,7 +92,7 @@ export function FeaturesSection(): ReactElement {
         className="absolute -top-20 left-1/2 -translate-x-1/2 w-[900px] h-[480px] pointer-events-none -z-10"
         style={{
           background:
-            "radial-gradient(ellipse at center, rgba(143,179,156,0.18) 0%, rgba(143,179,156,0.06) 35%, transparent 70%)",
+            "radial-gradient(ellipse at center, rgba(96,165,250,0.18) 0%, rgba(96,165,250,0.06) 35%, transparent 70%)",
           filter: "blur(60px)",
         }}
       />
@@ -106,7 +106,7 @@ export function FeaturesSection(): ReactElement {
             <span
               style={{
                 backgroundImage:
-                  "linear-gradient(120deg, #5B7C6A 0%, #2F4A3A 60%, #5B7C6A 100%)",
+                  "linear-gradient(120deg, #2563EB 0%, #1E3A8A 60%, #2563EB 100%)",
                 WebkitBackgroundClip: "text",
                 backgroundClip: "text",
                 WebkitTextFillColor: "transparent",
@@ -130,7 +130,7 @@ export function FeaturesSection(): ReactElement {
             transition={{ duration: 0.5, delay: (i % 3) * 0.05 }}
             className={`group relative rounded-[22px] border border-[var(--border)] shadow-card hover:shadow-hover transition-all duration-300 overflow-hidden ${f.span || ""}`}
             style={{
-              background: "linear-gradient(180deg, #FFFFFF 0%, #FBFBF7 100%)",
+              background: "linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%)",
             }}
           >
             {/* Top-edge gradient highlight (inset light line) */}
@@ -139,7 +139,7 @@ export function FeaturesSection(): ReactElement {
               className="absolute inset-x-0 top-0 h-px pointer-events-none"
               style={{
                 background:
-                  "linear-gradient(90deg, transparent, rgba(91,124,106,0.25), transparent)",
+                  "linear-gradient(90deg, transparent, rgba(37,99,235,0.25), transparent)",
               }}
             />
 
@@ -149,7 +149,7 @@ export function FeaturesSection(): ReactElement {
               className="absolute -top-24 -right-24 w-[260px] h-[260px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
               style={{
                 background:
-                  "radial-gradient(circle, rgba(143,179,156,0.28) 0%, rgba(143,179,156,0) 65%)",
+                  "radial-gradient(circle, rgba(96,165,250,0.28) 0%, rgba(96,165,250,0) 65%)",
                 filter: "blur(20px)",
               }}
             />
@@ -160,9 +160,9 @@ export function FeaturesSection(): ReactElement {
                   className="h-10 w-10 rounded-2xl flex items-center justify-center shrink-0 group-hover:scale-[1.06] transition-transform duration-300 text-[var(--accent-strong)]"
                   style={{
                     background:
-                      "linear-gradient(135deg, #EEF5EF 0%, #D9E7DD 100%)",
+                      "linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%)",
                     boxShadow:
-                      "inset 0 1px 0 0 rgba(255,255,255,0.7), 0 1px 2px rgba(47,74,58,0.06)",
+                      "inset 0 1px 0 0 rgba(255,255,255,0.7), 0 1px 2px rgba(30,58,138,0.06)",
                   }}
                 >
                   <f.icon size={17} strokeWidth={2.25} />
@@ -242,7 +242,7 @@ function ScoreBarsPreview(): ReactElement {
             86<span className="text-sm text-[var(--ink-muted)]">/100</span>
           </div>
         </div>
-        <div className="text-[10px] text-[var(--success)] bg-[var(--accent-soft)] px-2 py-0.5 rounded-full font-semibold tabular">
+        <div className="text-[10px] text-[var(--accent)] bg-[var(--accent-soft)] px-2 py-0.5 rounded-full font-semibold tabular">
           +18 pts
         </div>
       </div>
@@ -369,11 +369,11 @@ function DiffPreview(): ReactElement {
         <span className="text-[var(--ink-muted)] line-through">helped team</span>
       </div>
       <div className="flex gap-2 px-2 py-1 rounded-md bg-[var(--accent-soft)]/60">
-        <span className="text-[var(--success)] font-bold w-3">+</span>
+        <span className="text-[var(--accent)] font-bold w-3">+</span>
         <span className="text-[var(--ink)]">led 4-person frontend pod</span>
       </div>
       <div className="flex gap-2 px-2 py-1 rounded-md bg-[var(--accent-soft)]/60">
-        <span className="text-[var(--success)] font-bold w-3">+</span>
+        <span className="text-[var(--accent)] font-bold w-3">+</span>
         <span className="text-[var(--ink)]">shipped 12 features in Q3</span>
       </div>
     </div>
@@ -402,7 +402,7 @@ function ChartPreview(): ReactElement {
             86
           </div>
         </div>
-        <div className="text-[10px] text-[var(--success)] bg-[var(--accent-soft)] px-2 py-0.5 rounded-full font-semibold tabular">
+        <div className="text-[10px] text-[var(--accent)] bg-[var(--accent-soft)] px-2 py-0.5 rounded-full font-semibold tabular">
           +44 since V1
         </div>
       </div>

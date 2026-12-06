@@ -146,11 +146,11 @@ function DownloadVisual(): ReactElement {
         </button>
       </div>
       <div className="mt-3 pt-3 border-t border-[var(--border)] flex items-center justify-between">
-        <div className="inline-flex items-center gap-1 h-5 px-2 rounded-full bg-[var(--accent-soft)] text-[var(--success)] text-[10px] font-semibold tabular-nums">
+        <div className="inline-flex items-center gap-1 h-5 px-2 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-[10px] font-semibold tabular-nums">
           ATS 86
         </div>
         <div className="text-[10px] text-[var(--ink-muted)] tabular-nums">
-          <span className="text-[var(--success)] font-semibold">+24 pts</span>{" "}
+          <span className="text-[var(--accent)] font-semibold">+24 pts</span>{" "}
           from V1
         </div>
       </div>
