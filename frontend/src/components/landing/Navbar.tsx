@@ -22,6 +22,7 @@ const NAV_LINKS: NavLink[] = [
 export function Navbar(): ReactElement {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [activeHref, setActiveHref] = useState<string | null>(null);
 
   useEffect((): (() => void) => {
     const onScroll = (): void => setScrolled(window.scrollY > 8);
@@ -61,7 +62,13 @@ export function Navbar(): ReactElement {
               <a
                 key={l.href}
                 href={l.href}
-                className="px-3.5 py-1.5 rounded-full text-[13px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-2)] transition-colors"
+                onClick={() => setActiveHref(l.href)}
+                className={cn(
+                  "px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-colors",
+                  activeHref === l.href
+                    ? "bg-[var(--surface-2)] text-[var(--color-primary)]"
+                    : "text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-2)]"
+                )}
               >
                 {l.label}
               </a>
@@ -106,8 +113,16 @@ export function Navbar(): ReactElement {
               <a
                 key={l.href}
                 href={l.href}
-                onClick={() => setOpen(false)}
-                className="block px-3 py-2 rounded-xl text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-2)]"
+                onClick={() => {
+                  setActiveHref(l.href);
+                  setOpen(false);
+                }}
+                className={cn(
+                  "block px-3 py-2 rounded-xl text-sm font-medium transition-colors",
+                  activeHref === l.href
+                    ? "bg-[var(--surface-2)] text-[var(--color-primary)]"
+                    : "text-[var(--ink)] hover:bg-[var(--surface-2)]"
+                )}
               >
                 {l.label}
               </a>

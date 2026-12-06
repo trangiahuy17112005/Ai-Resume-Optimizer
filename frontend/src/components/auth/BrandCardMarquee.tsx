@@ -1,7 +1,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 import {
   TrendingUp,
-  Sparkles,
   AlertCircle,
   ArrowRight,
   Check,
@@ -89,7 +88,6 @@ function Footer({ subtitle, version }: FooterProps): ReactElement {
   return (
     <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
       <div className="flex items-center gap-2">
-        <BrandMark size={24} />
         <span className="text-[11px] font-medium text-gray-700">
           {subtitle || "Resume Roaster"}
         </span>
@@ -98,26 +96,6 @@ function Footer({ subtitle, version }: FooterProps): ReactElement {
         <span className="text-[10px] text-gray-400 tabular">{version}</span>
       )}
     </div>
-  );
-}
-
-function BrandMark({ size }: BrandMarkProps): ReactElement {
-  return (
-    <span
-      className="inline-flex items-center justify-center rounded-lg"
-      style={{
-        width: size,
-        height: size,
-        background: "linear-gradient(135deg, #5B7C6A 0%, #2F4A3A 100%)",
-      }}
-    >
-      <Sparkles
-        size={size * 0.55}
-        strokeWidth={2.4}
-        className="text-white"
-        aria-hidden="true"
-      />
-    </span>
   );
 }
 
@@ -144,7 +122,7 @@ function AtsScoreCard(): ReactElement {
             <span className="text-sm text-gray-400 font-medium">/ 100</span>
           </div>
         </div>
-        <div className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-semibold bg-[#E6EFE8] text-[#2F4A3A]">
+        <div className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-semibold bg-[#dbeafe] text-[#1e3a8a]">
           <TrendingUp size={10} strokeWidth={2.5} />
           +12 pts
         </div>
@@ -155,7 +133,7 @@ function AtsScoreCard(): ReactElement {
           className="absolute inset-y-0 left-0 rounded-full"
           style={{
             width: "82%",
-            background: "linear-gradient(90deg, #5B7C6A 0%, #2F4A3A 100%)",
+            background: "linear-gradient(90deg, #2563eb 0%, #1e3a8a 100%)",
           }}
         />
       </div>
@@ -198,7 +176,7 @@ function ScoreEvolutionCard(): ReactElement {
             <span className="text-xs text-gray-400">pts overall</span>
           </div>
         </div>
-        <div className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-semibold bg-[#E6EFE8] text-[#2F4A3A]">
+        <div className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-semibold bg-[#dbeafe] text-[#1e3a8a]">
           V1 → V3
         </div>
       </div>
@@ -210,14 +188,14 @@ function ScoreEvolutionCard(): ReactElement {
       >
         <defs>
           <linearGradient id="ev-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#5B7C6A" stopOpacity="0.3" />
-            <stop offset="100%" stopColor="#5B7C6A" stopOpacity="0" />
+            <stop offset="0%" stopColor="#2563eb" stopOpacity="0.3" />
+            <stop offset="100%" stopColor="#2563eb" stopOpacity="0" />
           </linearGradient>
         </defs>
         <polygon points={area} fill="url(#ev-fill)" />
         <polyline
           points={points}
-          stroke="#2F4A3A"
+          stroke="#1e3a8a"
           strokeWidth="2"
           fill="none"
           strokeLinecap="round"
@@ -229,7 +207,7 @@ function ScoreEvolutionCard(): ReactElement {
             cy={y}
             r="2.5"
             fill="white"
-            stroke="#2F4A3A"
+            stroke="#1e3a8a"
             strokeWidth="1.5"
           />
         ))}
@@ -305,8 +283,7 @@ function RewriteCard(): ReactElement {
     <PreviewCard width={340}>
       <div className="flex items-start justify-between mb-3">
         <Label>AI Rewrite</Label>
-        <div className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-semibold bg-[#E6EFE8] text-[#2F4A3A]">
-          <Sparkles size={10} strokeWidth={2.5} />
+        <div className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-semibold bg-[#dbeafe] text-[#1e3a8a]">
           Suggested
         </div>
       </div>
@@ -325,8 +302,8 @@ function RewriteCard(): ReactElement {
           <ArrowRight size={14} />
         </div>
 
-        <div className="rounded-2xl bg-[#E6EFE8] p-3">
-          <div className="text-[9px] uppercase tracking-wide text-[#2F4A3A] mb-1 font-semibold">
+        <div className="rounded-2xl bg-[#dbeafe] p-3">
+          <div className="text-[9px] uppercase tracking-wide text-[#1e3a8a] mb-1 font-semibold">
             Rewritten
           </div>
           <div className="text-[12.5px] text-gray-900 leading-snug">
@@ -374,7 +351,7 @@ function KeywordsCard(): ReactElement {
           {present.map((keyword) => (
             <span
               key={keyword}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#E6EFE8] text-[#2F4A3A]"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#dbeafe] text-[#1e3a8a]"
             >
               <Check size={9} strokeWidth={3} />
               {keyword}
@@ -413,7 +390,7 @@ function StrengthsCard(): ReactElement {
     <PreviewCard width={310}>
       <div className="flex items-start justify-between mb-4">
         <Label>Standout Strengths</Label>
-        <div className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-semibold bg-[#E6EFE8] text-[#2F4A3A]">
+        <div className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-semibold bg-[#dbeafe] text-[#1e3a8a]">
           5 total
         </div>
       </div>
@@ -421,8 +398,8 @@ function StrengthsCard(): ReactElement {
       <div className="space-y-2.5">
         {strengths.map((title) => (
           <div key={title} className="flex items-start gap-3">
-            <div className="h-8 w-8 rounded-xl bg-[#E6EFE8] flex items-center justify-center text-[#2F4A3A] shrink-0">
-              <Sparkles size={13} />
+            <div className="h-8 w-8 rounded-xl bg-[#dbeafe] flex items-center justify-center text-[#1e3a8a] shrink-0">
+              <Check size={13} strokeWidth={3} />
             </div>
             <div className="flex-1 min-w-0">
               <div className="text-[13px] font-medium text-gray-900">
@@ -455,10 +432,6 @@ interface LabelProps {
 interface FooterProps {
   subtitle?: string;
   version?: string;
-}
-
-interface BrandMarkProps {
-  size: number;
 }
 
 type Severity = "high" | "medium" | "low";

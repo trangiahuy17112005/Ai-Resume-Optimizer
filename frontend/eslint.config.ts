@@ -18,5 +18,22 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
+    rules: {
+      "react-refresh/only-export-components": [
+        "error",
+        {
+          allowConstantExport: true,
+          allowExportNames: ["useAuth", "useTheme", "useToast", "useUI"],
+        },
+      ],
+    },
+  },
+  {
+    // Router config module defines route components and exports the router;
+    // Fast Refresh full reload is acceptable here.
+    files: ["src/routes.tsx"],
+    rules: {
+      "react-refresh/only-export-components": "off",
+    },
   },
 ])

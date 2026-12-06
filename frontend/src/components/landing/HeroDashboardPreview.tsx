@@ -25,7 +25,7 @@ export function HeroDashboardPreview(): ReactElement {
         className="absolute top-6 left-1/2 -translate-x-1/2 w-[280px] sm:w-[300px] rounded-[22px] border border-white/[0.08] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.6)] p-5 overflow-hidden"
         style={{
           background:
-            "linear-gradient(160deg, #1F2A24 0%, #16181D 45%, #0F1115 100%)",
+            "linear-gradient(160deg, #0F172A 0%, #0B1120 45%, #0B1120 100%)",
           boxShadow:
             "0 24px 60px -12px rgba(0,0,0,0.6), inset 0 1px 0 0 rgba(255,255,255,0.06)",
         }}
@@ -39,8 +39,8 @@ export function HeroDashboardPreview(): ReactElement {
               Senior_Frontend.pdf
             </div>
           </div>
-          <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[rgba(143,179,156,0.14)] text-[#8FB39C] text-[10px] font-semibold">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#8FB39C]" />
+          <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[rgba(96,165,250,0.14)] text-[#60A5FA] text-[10px] font-semibold">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#60A5FA]" />
             Strong
           </div>
         </div>
@@ -49,8 +49,8 @@ export function HeroDashboardPreview(): ReactElement {
           <svg viewBox="0 0 200 120" className="w-full h-auto block">
             <defs>
               <linearGradient id="heroArc" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#8FB39C" />
-                <stop offset="100%" stopColor="#B6CFC0" />
+                <stop offset="0%" stopColor="#60A5FA" />
+                <stop offset="100%" stopColor="#BFDBFE" />
               </linearGradient>
             </defs>
             <path
@@ -85,7 +85,7 @@ export function HeroDashboardPreview(): ReactElement {
         </div>
 
         <div className="mt-3 flex items-center justify-center">
-          <div className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-[rgba(143,179,156,0.16)] text-[#B6CFC0] text-[10px] font-semibold tabular">
+          <div className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-[rgba(96,165,250,0.16)] text-[#BFDBFE] text-[10px] font-semibold tabular">
             <TrendingUp size={10} strokeWidth={2.5} />
             +18 vs V1
           </div>
@@ -100,7 +100,7 @@ export function HeroDashboardPreview(): ReactElement {
         className="absolute bottom-10 left-0 sm:-left-4 w-[230px] rounded-[18px] backdrop-blur border border-white/[0.08] p-4 overflow-hidden"
         style={{
           background:
-            "linear-gradient(155deg, rgba(31,42,36,0.95) 0%, rgba(22,24,29,0.95) 50%, rgba(15,17,21,0.95) 100%)",
+            "linear-gradient(155deg, rgba(15,23,42,0.95) 0%, rgba(11,17,32,0.95) 50%, rgba(11,17,32,0.95) 100%)",
           boxShadow:
             "0 24px 60px -16px rgba(0,0,0,0.7), inset 0 1px 0 0 rgba(255,255,255,0.05)",
         }}
@@ -133,7 +133,7 @@ export function HeroDashboardPreview(): ReactElement {
                     ? "#D4847C"
                     : it.tone === "med"
                     ? "#D4A86A"
-                    : "#8FB39C",
+                    : "#60A5FA",
               }}
             />
             <div className="text-[11px] text-white/75 truncate">{it.label}</div>
@@ -149,17 +149,17 @@ export function HeroDashboardPreview(): ReactElement {
         className="absolute bottom-4 right-0 sm:-right-4 w-[260px] rounded-[18px] backdrop-blur border border-white/[0.08] p-4 overflow-hidden"
         style={{
           background:
-            "linear-gradient(155deg, rgba(31,42,36,0.95) 0%, rgba(22,24,29,0.95) 50%, rgba(15,17,21,0.95) 100%)",
+            "linear-gradient(155deg, rgba(15,23,42,0.95) 0%, rgba(11,17,32,0.95) 50%, rgba(11,17,32,0.95) 100%)",
           boxShadow:
             "0 24px 60px -16px rgba(0,0,0,0.7), inset 0 1px 0 0 rgba(255,255,255,0.05)",
         }}
       >
         <div className="flex items-center gap-2 mb-3">
-          <div className="h-6 w-6 rounded-lg bg-[rgba(143,179,156,0.16)] text-[#B6CFC0] flex items-center justify-center">
+          <div className="h-6 w-6 rounded-lg bg-[rgba(96,165,250,0.16)] text-[#BFDBFE] flex items-center justify-center">
             <Sparkles size={12} />
           </div>
           <div className="text-[11px] font-semibold text-white">AI rewrite</div>
-          <div className="ml-auto inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[rgba(143,179,156,0.16)] text-[#B6CFC0] text-[9px] font-semibold">
+          <div className="ml-auto inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[rgba(96,165,250,0.16)] text-[#BFDBFE] text-[9px] font-semibold">
             <CheckCircle2 size={9} /> improved
           </div>
         </div>
@@ -172,7 +172,7 @@ export function HeroDashboardPreview(): ReactElement {
         </div>
         <div className="flex items-center gap-1.5 my-2 text-white/30">
           <ArrowRight size={11} />
-          <span className="text-[9px] uppercase tracking-wide text-[#B6CFC0] font-semibold">
+          <span className="text-[9px] uppercase tracking-wide text-[#BFDBFE] font-semibold">
             After
           </span>
         </div>

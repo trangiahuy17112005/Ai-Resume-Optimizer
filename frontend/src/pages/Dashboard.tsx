@@ -123,7 +123,6 @@ export default function Dashboard(): ReactElement {
           chart="line"
           data={kpi.spark4}
           icon={KeyRound}
-          accent
         />
       </div>
 

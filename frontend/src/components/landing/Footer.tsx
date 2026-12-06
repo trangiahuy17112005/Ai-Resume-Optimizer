@@ -150,7 +150,7 @@ export function Footer(): ReactElement {
         <div className="mt-10 pt-6 border-t border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px] text-[var(--ink-muted)]">
           <div>© 2026 Resume Roaster. All rights reserved.</div>
           <div className="flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--success)] animate-pulse" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
             All systems operational
           </div>
         </div>
