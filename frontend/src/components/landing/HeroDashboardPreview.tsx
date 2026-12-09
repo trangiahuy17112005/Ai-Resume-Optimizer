@@ -2,7 +2,6 @@ import { motion } from "framer-motion";
 import {
   CheckCircle2,
   AlertCircle,
-  Sparkles,
   ArrowRight,
   TrendingUp,
 } from "lucide-react";
@@ -155,9 +154,6 @@ export function HeroDashboardPreview(): ReactElement {
         }}
       >
         <div className="flex items-center gap-2 mb-3">
-          <div className="h-6 w-6 rounded-lg bg-[rgba(96,165,250,0.16)] text-[#BFDBFE] flex items-center justify-center">
-            <Sparkles size={12} />
-          </div>
           <div className="text-[11px] font-semibold text-white">AI rewrite</div>
           <div className="ml-auto inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[rgba(96,165,250,0.16)] text-[#BFDBFE] text-[9px] font-semibold">
             <CheckCircle2 size={9} /> improved

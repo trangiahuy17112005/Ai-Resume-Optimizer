@@ -36,6 +36,10 @@ export interface VersionItem {
   title: string;
   score: number;
   delta: number;
+  resumeId: string;
+  resumeTitle: string;
+  sourceType: "upload" | "rewrite";
+  createdAt: Date;
 }
 
 export interface ActivityItem {

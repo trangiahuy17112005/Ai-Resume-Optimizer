@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { ArrowRight, Play, Sparkles, ShieldCheck } from "lucide-react";
+import { ArrowRight, Play, ShieldCheck } from "lucide-react";
 import type { ReactElement } from "react";
 
 import { DarkPanel } from "./DarkPanel";
@@ -25,7 +25,6 @@ export function HeroSection(): ReactElement {
               transition={{ duration: 0.6 }}
               className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/8 border border-white/10 backdrop-blur-md"
             >
-              <Sparkles size={12} className="text-[#BFDBFE]" />
               <span className="text-[11px] tracking-wide text-white/85 uppercase font-semibold">
                 Now scoring against ATS 2026 criteria
               </span>
@@ -73,19 +72,8 @@ export function HeroSection(): ReactElement {
             >
               <Link
                 to="/register"
-                className="group relative inline-flex items-center gap-2 h-12 px-5 rounded-full font-semibold text-[14px] text-white shadow-[0_10px_30px_-8px_rgba(96,165,250,0.5)] transition-all hover:shadow-[0_14px_36px_-8px_rgba(96,165,250,0.7)] active:scale-[0.98]"
-                style={{
-                  background:
-                    "linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 55%, var(--color-primary-strong) 100%)",
-                }}
+                className="group relative inline-flex items-center gap-2 h-12 px-5 rounded-full font-bold text-[14px] text-ink bg-white shadow-[0_10px_30px_-10px_rgba(0,0,0,0.35)] transition-all hover:bg-ink hover:text-white hover:shadow-[0_14px_36px_-10px_rgba(0,0,0,0.45)] focus-visible:bg-ink focus-visible:text-white active:bg-ink active:text-white active:scale-[0.98]"
               >
-                <span
-                  className="absolute inset-0 rounded-full pointer-events-none"
-                  style={{
-                    background:
-                      "linear-gradient(180deg, rgba(255,255,255,0.22) 0%, transparent 50%)",
-                  }}
-                />
                 <span className="relative">Upload your resume</span>
                 <ArrowRight
                   size={15}
@@ -95,7 +83,7 @@ export function HeroSection(): ReactElement {
 
               <a
                 href="#how-it-works"
-                className="inline-flex items-center gap-2 h-12 px-5 rounded-full font-medium text-[14px] text-white bg-white/8 border border-white/12 backdrop-blur-md hover:bg-white/12 transition-colors"
+                className="inline-flex items-center gap-2 h-12 px-5 rounded-full font-semibold text-[14px] text-ink bg-white border border-white/70 transition-colors hover:bg-ink hover:text-white hover:border-ink focus-visible:bg-ink focus-visible:text-white focus-visible:border-ink active:bg-ink active:text-white active:border-ink"
               >
                 <Play size={13} fill="currentColor" />
                 See how it works
