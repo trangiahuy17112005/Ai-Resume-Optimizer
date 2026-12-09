@@ -1,7 +1,6 @@
 import { motion } from "framer-motion";
 import {
   TrendingUp,
-  Sparkles,
   ArrowRight,
   AlertCircle,
   CheckCircle2,
@@ -159,7 +158,7 @@ export function DashboardPreviewSection(): ReactElement {
                 </div>
               </div>
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-[10px] font-semibold">
-                <Sparkles size={10} /> AI rewrite
+                AI rewrite
               </div>
             </div>
 

@@ -69,7 +69,7 @@ export function CTASection(): ReactElement {
         >
           <Link
             to="/register"
-            className="group relative inline-flex items-center gap-2 h-12 px-6 rounded-full font-semibold text-[14px] text-[var(--color-primary)] shadow-[0_10px_30px_-10px_rgba(0,0,0,0.35)] hover:shadow-[0_14px_36px_-10px_rgba(0,0,0,0.45)] active:scale-[0.98] transition-all"
+            className="group relative inline-flex items-center gap-2 h-12 px-6 rounded-full font-semibold text-[14px] text-ink shadow-[0_10px_30px_-10px_rgba(0,0,0,0.35)] hover:shadow-[0_14px_36px_-10px_rgba(0,0,0,0.45)] active:scale-[0.98] transition-all"
             style={{ background: "#FFFFFF" }}
           >
             <span className="relative">Start free ATS analysis</span>
@@ -81,7 +81,7 @@ export function CTASection(): ReactElement {
 
           <Link
             to="/login"
-            className="inline-flex items-center gap-2 h-12 px-5 rounded-full font-medium text-[14px] text-[var(--color-primary)] bg-white border border-white/70 hover:bg-[#EFF6FF] transition-colors"
+            className="inline-flex items-center gap-2 h-12 px-5 rounded-full font-medium text-[14px] text-ink bg-white border border-white/70 hover:bg-[#EFF6FF] transition-colors"
           >
             I already have an account
           </Link>

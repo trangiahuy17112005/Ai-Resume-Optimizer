@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Upload, Cpu, FileDown, ArrowRight, Check, Sparkles } from "lucide-react";
+import { Upload, Cpu, FileDown, ArrowRight, Check } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ReactElement } from "react";
 
@@ -103,7 +103,6 @@ function AnalyzeVisual(): ReactElement {
           Predicted score
         </div>
         <div className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--accent-strong)] tabular-nums">
-          <Sparkles size={10} strokeWidth={2.5} />
           82 / 100
         </div>
       </div>

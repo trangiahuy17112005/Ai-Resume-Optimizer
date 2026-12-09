@@ -66,7 +66,7 @@ export function Navbar(): ReactElement {
                 className={cn(
                   "px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-colors",
                   activeHref === l.href
-                    ? "bg-[var(--surface-2)] text-[var(--color-primary)]"
+                    ? "bg-[var(--ink)] text-[var(--bg)] shadow-card"
                     : "text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-2)]"
                 )}
               >
@@ -120,7 +120,7 @@ export function Navbar(): ReactElement {
                 className={cn(
                   "block px-3 py-2 rounded-xl text-sm font-medium transition-colors",
                   activeHref === l.href
-                    ? "bg-[var(--surface-2)] text-[var(--color-primary)]"
+                    ? "bg-[var(--ink)] text-[var(--bg)] shadow-card"
                     : "text-[var(--ink)] hover:bg-[var(--surface-2)]"
                 )}
               >

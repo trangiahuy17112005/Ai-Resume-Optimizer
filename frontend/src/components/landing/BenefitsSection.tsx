@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { PhoneCall, ShieldCheck, Zap, Search, Sparkles } from "lucide-react";
+import { PhoneCall, ShieldCheck, Zap, Search, PenLine } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ReactElement } from "react";
 
@@ -23,7 +23,7 @@ const BENEFITS: Benefit[] = [
     desc: "Greenhouse, Lever, Workday — your resume now reads cleanly to all of them.",
   },
   {
-    icon: Sparkles,
+    icon: PenLine,
     title: "Bullets that brag, not bore",
     desc: "Quantified outcomes, strong verbs, and your voice — never the AI's.",
   },

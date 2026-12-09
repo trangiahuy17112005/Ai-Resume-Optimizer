@@ -8,6 +8,13 @@ const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
 const Landing = lazy(() => import("./pages/Landing"));
+const History = lazy(() => import("./pages/History"));
+const Insights = lazy(() => import("./pages/Insights"));
+const ExportPage = lazy(() => import("./pages/Export"));
+const Resumes = lazy(() => import("./pages/Resumes"));
+const Versions = lazy(() => import("./pages/Versions"));
+// const Settings = lazy(() => import("./pages/Settings"));
+const ResumeDetailPage = lazy(() => import("./pages/ResumeDetail"));
 
 // Loading fallback displayed while a page is being loaded
 function PageLoading() {
@@ -48,6 +55,13 @@ const routes = [
     element: <ProtectedShell />,
     children: [
       { path: "dashboard", element: withSuspense(<Dashboard />) },
+      { path: "resumes", element: withSuspense(<Resumes />) },
+      { path: "resumes/:id", element: withSuspense(<ResumeDetailPage />) },
+      { path: "versions", element: withSuspense(<Versions />) },
+      { path: "history", element: withSuspense(<History />) },
+      { path: "insights", element: withSuspense(<Insights />) },
+      // { path: "settings", element: withSuspense(<Settings />) },
+      { path: "resumes/:id/export", element: withSuspense(<ExportPage />) },
     ],
   },
   { path: "*", element: <Navigate to="/" replace /> },

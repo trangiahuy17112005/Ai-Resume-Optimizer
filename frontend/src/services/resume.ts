@@ -27,9 +27,80 @@ export interface Resume {
   updatedAt: Date;
 }
 
+export interface ParsedLink {
+  label: string;
+  url?: string;
+}
+
+export interface ParsedBasics {
+  name?: string;
+  title?: string;
+  email?: string;
+  phone?: string;
+  location?: string;
+  links?: ParsedLink[];
+}
+
+export interface ParsedExperience {
+  role: string;
+  company?: string;
+  period?: string;
+}
+
+export interface ParsedEducation {
+  degree: string;
+  school?: string;
+}
+
+export interface ParsedProject {
+  name: string;
+  tech?: string[];
+}
+
+export interface ParsedCertification {
+  name: string;
+  year?: string;
+}
+
+export interface ParsedSections {
+  basics?: ParsedBasics;
+  summary?: string;
+  experience?: ParsedExperience[];
+  education?: ParsedEducation[];
+  skills?: string[];
+  projects?: ParsedProject[];
+  certifications?: ParsedCertification[];
+  languages?: string[];
+  interests?: string[];
+}
+
+export interface ScoreBreakdownScores {
+  keywords: number;
+  formatting: number;
+  impact: number;
+  clarity: number;
+}
+
+export interface AnalysisIssue {
+  title: string;
+  severity: "low" | "medium" | "high";
+  explanation: string;
+  fix?: string;
+}
+
+export interface BulletRewrite {
+  id: string;
+  section?: string;
+  original: string;
+  rewritten: string;
+  rationale?: string;
+}
+
 export interface ResumeDetail extends Resume {
   content: string;
   skills: string[];
+  versions?: ResumeVersion[];
+  currentVersionId?: string;
 }
 
 export interface ResumeVersion {
@@ -39,6 +110,7 @@ export interface ResumeVersion {
   title: string;
   content: string;
   createdAt: Date;
+  parsedSections?: ParsedSections;
 }
 
 export interface Analysis {
@@ -48,6 +120,13 @@ export interface Analysis {
   atsScore: number;
   summary: string;
   createdAt: Date;
+  model?: string;
+  scoreBreakdown?: ScoreBreakdownScores;
+  issues?: AnalysisIssue[];
+  strengths?: string[];
+  keywordsPresent?: string[];
+  keywordsMissing?: string[];
+  bulletRewrites?: BulletRewrite[];
 }
 
 export interface DiffChange {
@@ -101,10 +180,13 @@ export interface UpdateResumePayload {
 
 export interface AnalyzePayload {
   versionId?: string;
+  targetRole?: string;
 }
 
 export interface RewritePayload {
   versionId?: string;
+  analysisId?: string;
+  rewriteIds?: string[];
 }
 
 export const resumeApi = {

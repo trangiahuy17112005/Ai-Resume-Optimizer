@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import {
   Gauge,
-  Sparkles,
+  PenLine,
   KeyRound,
   Layers,
   GitCompare,
@@ -35,7 +35,7 @@ const FEATURES: Feature[] = [
     span: "lg:col-span-2",
   },
   {
-    icon: Sparkles,
+    icon: PenLine,
     title: "AI Resume Rewrite",
     desc: "Bullets rewritten in your voice, with quantified outcomes — not generic fluff.",
     preview: <RewritePreview />,
