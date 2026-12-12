@@ -89,9 +89,39 @@ export const mockKpiData: KpiData = {
 };
 
 export const mockVersions: VersionItem[] = [
-  { id: "v1", label: "V1", title: "Upload", score: 58, delta: 0 },
-  { id: "v2", label: "V2", title: "Rewrite pass", score: 74, delta: 16 },
-  { id: "v3", label: "V3", title: "Polished V3", score: 82, delta: 8 },
+  {
+    id: "v1",
+    label: "V1",
+    title: "Upload",
+    score: 58,
+    delta: 0,
+    resumeId: "r1",
+    resumeTitle: "Frontend Engineer",
+    sourceType: "upload",
+    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 48),
+  },
+  {
+    id: "v2",
+    label: "V2",
+    title: "Rewrite pass",
+    score: 74,
+    delta: 16,
+    resumeId: "r1",
+    resumeTitle: "Frontend Engineer",
+    sourceType: "rewrite",
+    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 36),
+  },
+  {
+    id: "v3",
+    label: "V3",
+    title: "Polished V3",
+    score: 82,
+    delta: 8,
+    resumeId: "r1",
+    resumeTitle: "Frontend Engineer",
+    sourceType: "rewrite",
+    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24),
+  },
 ];
 
 export const mockActivity: ActivityItem[] = [
@@ -262,22 +292,68 @@ export const mockResumes: Resume[] = [
   },
 ];
 
+export const mockResumeVersions: ResumeVersion[] = [
+  {
+    id: "v1",
+    resumeId: "r1",
+    label: "V1",
+    title: "Upload",
+    content:
+      "Frontend engineer with 3 years of experience building React applications.",
+    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 48),
+  },
+  {
+    id: "v2",
+    resumeId: "r1",
+    label: "V2",
+    title: "Rewrite pass",
+    content:
+      "Frontend engineer with 3 years of experience building accessible React applications.",
+    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 36),
+  },
+  {
+    id: "v3",
+    resumeId: "r1",
+    label: "V3",
+    title: "Polished V3",
+    content:
+      "Frontend engineer with 3 years of experience building accessible, performant React applications.",
+    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24),
+    parsedSections: {
+      basics: {
+        name: "Alex Carter",
+        title: "Frontend Engineer",
+        email: "alex@example.com",
+        phone: "+1 555 0100",
+        location: "San Francisco, CA",
+        links: [{ label: "github.com/alexcarter" }],
+      },
+      summary:
+        "Frontend engineer focused on accessible, performant React applications.",
+      experience: [
+        { role: "Frontend Engineer", company: "Stripe", period: "2023 — Now" },
+        { role: "UI Engineer", company: "Vercel", period: "2021 — 2023" },
+      ],
+      education: [{ degree: "B.Sc. Computer Science", school: "UC Berkeley" }],
+      skills: ["React", "TypeScript", "Tailwind CSS", "Vite", "Testing"],
+      projects: [{ name: "Design System", tech: ["React", "Storybook"] }],
+      certifications: [{ name: "AWS Cloud Practitioner", year: "2024" }],
+      languages: ["English", "Vietnamese"],
+      interests: ["Open source", "Typography"],
+    },
+  },
+];
+
 export const mockResumeDetail: ResumeDetail = {
   ...mockResumes[0],
   content:
     "Frontend engineer with 3 years of experience building React applications.",
   skills: ["React", "TypeScript", "Tailwind CSS", "Vite"],
+  versions: mockResumeVersions,
+  currentVersionId: "v3",
 };
 
-export const mockResumeVersion: ResumeVersion = {
-  id: "v3",
-  resumeId: "r1",
-  label: "V3",
-  title: "Polished V3",
-  content:
-    "Frontend engineer with 3 years of experience building accessible React applications.",
-  createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24),
-};
+export const mockResumeVersion: ResumeVersion = mockResumeVersions[2];
 
 export const mockAnalyses: Analysis[] = [
   {
@@ -287,6 +363,52 @@ export const mockAnalyses: Analysis[] = [
     atsScore: 82,
     summary: "Strong frontend profile, add more quantified results.",
     createdAt: new Date(Date.now() - 1000 * 60 * 60 * 4),
+    model: "gemini-2.0-flash",
+    scoreBreakdown: { keywords: 22, formatting: 20, impact: 18, clarity: 22 },
+    issues: [
+      {
+        title: "Missing quantified results",
+        severity: "high",
+        explanation: "Most bullets describe actions without measurable impact.",
+        fix: "Add numbers, percentages, or scope to each bullet.",
+      },
+      {
+        title: "Weak action verbs",
+        severity: "medium",
+        explanation: "Several bullets start with passive phrasing.",
+        fix: "Lead with strong verbs like Led, Shipped, Reduced.",
+      },
+      {
+        title: "Skills section is short",
+        severity: "low",
+        explanation: "Only a handful of skills are listed.",
+        fix: "Group 12–16 relevant skills by category.",
+      },
+    ],
+    strengths: [
+      "Clear, scannable section structure",
+      "Strong coverage of core React keywords",
+      "Consistent formatting across roles",
+    ],
+    keywordsPresent: ["React", "TypeScript", "CSS", "REST"],
+    keywordsMissing: ["GraphQL", "CI/CD", "Unit testing"],
+    bulletRewrites: [
+      {
+        id: "b1",
+        section: "Experience",
+        original: "Built features for the dashboard.",
+        rewritten: "Shipped 12 dashboard features that cut load time by 38%.",
+        rationale: "Adds scope and a measurable outcome.",
+      },
+      {
+        id: "b2",
+        section: "Experience",
+        original: "Worked on the design system.",
+        rewritten:
+          "Led a 40-component design system adopted by 5 product teams.",
+        rationale: "Shows ownership and breadth of impact.",
+      },
+    ],
   },
   {
     id: "an2",
