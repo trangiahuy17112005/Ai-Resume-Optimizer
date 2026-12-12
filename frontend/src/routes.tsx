@@ -13,7 +13,7 @@ const Insights = lazy(() => import("./pages/Insights"));
 const ExportPage = lazy(() => import("./pages/Export"));
 const Resumes = lazy(() => import("./pages/Resumes"));
 const Versions = lazy(() => import("./pages/Versions"));
-// const Settings = lazy(() => import("./pages/Settings"));
+const Settings = lazy(() => import("./pages/Settings"));
 const ResumeDetailPage = lazy(() => import("./pages/ResumeDetail"));
 
 // Loading fallback displayed while a page is being loaded
@@ -60,7 +60,7 @@ const routes = [
       { path: "versions", element: withSuspense(<Versions />) },
       { path: "history", element: withSuspense(<History />) },
       { path: "insights", element: withSuspense(<Insights />) },
-      // { path: "settings", element: withSuspense(<Settings />) },
+      { path: "settings", element: withSuspense(<Settings />) },
       { path: "resumes/:id/export", element: withSuspense(<ExportPage />) },
     ],
   },
