@@ -1,7 +1,21 @@
 import { useMemo, useState } from "react";
-import type { ChangeEvent, ReactElement, ReactNode } from "react";
+import type {
+  ChangeEvent,
+  KeyboardEvent,
+  ReactElement,
+  ReactNode,
+} from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Activity, ArrowLeft, Loader2, FileText, Download } from "lucide-react";
+import {
+  Activity,
+  ArrowLeft,
+  Loader2,
+  FileText,
+  Download,
+  Pencil,
+  Check,
+  X,
+} from "lucide-react";
 
 import { PageHeader } from "../components/layout/PageHeader";
 import {
@@ -35,6 +49,7 @@ import {
   useAnalysisForVersion,
   useAnalyzeResume,
   useApplyRewrites,
+  useUpdateResume,
 } from "../hooks/useResumes";
 import type {
   ParsedBasics,
@@ -88,6 +103,53 @@ export default function ResumeDetail(): ReactElement {
   const applyRewrites = useApplyRewrites(id ? id : "");
   const [targetRole, setTargetRole] = useState<string>("");
   const [tab, setTab] = useState<string>("score");
+  const [isEditingTitle, setIsEditingTitle] = useState<boolean>(false);
+  const [titleDraft, setTitleDraft] = useState<string>("");
+  const [titleError, setTitleError] = useState<string>("");
+  const updateTitle = useUpdateResume(id ? id : "");
+
+  function startEditingTitle(): void {
+    if (!resume) return;
+    setTitleDraft(resume.title);
+    setTitleError("");
+    setIsEditingTitle(true);
+  }
+
+  function cancelEditingTitle(): void {
+    setTitleDraft(resume ? resume.title : "");
+    setTitleError("");
+    setIsEditingTitle(false);
+  }
+
+  async function saveTitle(): Promise<void> {
+    if (!id) return;
+
+    const trimmedTitle = titleDraft.trim();
+    if (!trimmedTitle) {
+      setTitleError("Title cannot be empty");
+      return;
+    }
+
+    setTitleError("");
+    try {
+      await updateTitle.mutateAsync({ title: trimmedTitle });
+      setIsEditingTitle(false);
+    } catch {
+      /* surfaced below */
+    }
+  }
+
+  function handleTitleKeyDown(
+    event: KeyboardEvent<HTMLInputElement>
+  ): void {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      if (!updateTitle.isPending) void saveTitle();
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      cancelEditingTitle();
+    }
+  }
 
   async function runAnalyze(): Promise<void> {
     if (!activeVersionId) return;
@@ -155,7 +217,76 @@ export default function ResumeDetail(): ReactElement {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={resume ? resume.title : "Resume"}
+        title={
+          isEditingTitle ? (
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <Input
+                  value={titleDraft}
+                  onChange={(event: ChangeEvent<HTMLInputElement>): void => {
+                    setTitleDraft(event.target.value);
+                    if (titleError) setTitleError("");
+                  }}
+                  onKeyDown={handleTitleKeyDown}
+                  disabled={updateTitle.isPending}
+                  aria-label="Resume title"
+                  maxLength={120}
+                  className="h-9 max-w-[360px]"
+                  autoFocus
+                />
+                <Button
+                  type="button"
+                  variant="soft"
+                  size="iconSm"
+                  onClick={() => void saveTitle()}
+                  disabled={
+                    updateTitle.isPending || titleDraft.trim().length === 0
+                  }
+                  aria-label="Save resume title"
+                >
+                  {updateTitle.isPending ? (
+                    <Loader2 size={14} className="animate-spin" />
+                  ) : (
+                    <Check size={14} />
+                  )}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="iconSm"
+                  onClick={cancelEditingTitle}
+                  disabled={updateTitle.isPending}
+                  aria-label="Cancel editing resume title"
+                >
+                  <X size={14} />
+                </Button>
+              </div>
+              {(titleError || updateTitle.error) && (
+                <p className="text-xs text-[var(--danger)]">
+                  {titleError
+                    ? titleError
+                    : updateTitle.error?.message}
+                </p>
+              )}
+            </div>
+          ) : (
+            <span className="inline-flex items-center gap-2">
+              <span>{resume ? resume.title : "Resume"}</span>
+              {resume && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="iconSm"
+                  onClick={startEditingTitle}
+                  aria-label="Edit resume title"
+                  className="shrink-0"
+                >
+                  <Pencil size={14} />
+                </Button>
+              )}
+            </span>
+          )
+        }
         description={
           resume
             ? `Updated ${relativeTime(resume.updatedAt)} · ${versions.length} version${
@@ -323,7 +454,7 @@ export default function ResumeDetail(): ReactElement {
                 Parsed Sections ({activeVersion.label})
               </CardTitle>
               <CardDescription className="mt-1">
-                Quick preview of what we extracted from the PDF
+                Quick preview of what we extracted from your resume
               </CardDescription>
             </div>
           </CardHeader>
@@ -357,6 +488,24 @@ function ParsedSectionsPreview({
   const certifications = sections.certifications ? sections.certifications : [];
   const languages = sections.languages ? sections.languages : [];
   const interests = sections.interests ? sections.interests : [];
+  const hasStructuredSections =
+    Boolean(sections.basics) ||
+    Boolean(sections.summary) ||
+    experience.length > 0 ||
+    education.length > 0 ||
+    skills.length > 0 ||
+    projects.length > 0 ||
+    certifications.length > 0 ||
+    languages.length > 0 ||
+    interests.length > 0;
+
+  if (!hasStructuredSections && version.content.trim().length > 0) {
+    return (
+      <div className="text-sm text-[var(--ink)] leading-relaxed whitespace-pre-wrap">
+        {version.content}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4 text-sm">

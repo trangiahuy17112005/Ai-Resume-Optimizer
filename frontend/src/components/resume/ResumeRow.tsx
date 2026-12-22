@@ -1,11 +1,31 @@
-import type { MouseEvent, ReactElement } from "react";
+import { useState } from "react";
+import type {
+  ChangeEvent,
+  KeyboardEvent,
+  MouseEvent,
+  ReactElement,
+} from "react";
 import { useNavigate } from "react-router-dom";
-import { FileText, ChevronRight, Trash2, Layers } from "lucide-react";
+import {
+  FileText,
+  ChevronRight,
+  Trash2,
+  Layers,
+  Pencil,
+  Check,
+  X,
+  Loader2,
+} from "lucide-react";
 
 import { Card } from "../ui/Card";
 import { Badge } from "../ui/Badge";
+import { Input } from "../ui/Input";
+import { Button } from "../ui/Button";
 import { relativeTime } from "../../lib/utils";
-import { useDeleteResume } from "../../hooks/useResumes";
+import {
+  useDeleteResume,
+  useUpdateResume,
+} from "../../hooks/useResumes";
 import type { Resume } from "../../services/resume";
 
 interface ResumeRowData extends Resume {
@@ -19,12 +39,76 @@ interface ResumeRowProps {
 export function ResumeRow({ resume }: ResumeRowProps): ReactElement {
   const nav = useNavigate();
   const del = useDeleteResume();
+  const update = useUpdateResume(resume.id);
   const versionCount = resume.latestVersionNumber || 1;
+  const [isEditing, setIsEditing] = useState<boolean>(false);
+  const [titleDraft, setTitleDraft] = useState<string>(resume.title);
+  const [titleError, setTitleError] = useState<string>("");
 
   async function remove(e: MouseEvent<HTMLButtonElement>): Promise<void> {
     e.stopPropagation();
+    e.preventDefault();
     if (!confirm("Delete this resume and all its versions?")) return;
     await del.mutateAsync(resume.id);
+  }
+
+  function startEditing(
+    e: MouseEvent<HTMLButtonElement>
+  ): void {
+    e.stopPropagation();
+    e.preventDefault();
+    setTitleDraft(resume.title);
+    setTitleError("");
+    setIsEditing(true);
+  }
+
+  function cancelEditing(
+    e?: MouseEvent<HTMLButtonElement>
+  ): void {
+    if (e) {
+      e.stopPropagation();
+      e.preventDefault();
+    }
+    setTitleDraft(resume.title);
+    setTitleError("");
+    setIsEditing(false);
+  }
+
+  async function saveTitle(): Promise<void> {
+    const trimmedTitle = titleDraft.trim();
+
+    if (!trimmedTitle) {
+      setTitleError("Title cannot be empty");
+      return;
+    }
+
+    if (trimmedTitle === resume.title) {
+      setTitleError("");
+      setIsEditing(false);
+      return;
+    }
+
+    setTitleError("");
+    try {
+      await update.mutateAsync({ title: trimmedTitle });
+      setIsEditing(false);
+    } catch {
+      /* surfaced by the update mutation toast */
+    }
+  }
+
+  function handleTitleKeyDown(
+    e: KeyboardEvent<HTMLInputElement>
+  ): void {
+    e.stopPropagation();
+
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (!update.isPending) void saveTitle();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      cancelEditing();
+    }
   }
 
   return (
@@ -37,9 +121,70 @@ export function ResumeRow({ resume }: ResumeRowProps): ReactElement {
       </div>
 
       <div className="flex-1 min-w-0">
-        <div className="font-display text-base font-semibold truncate">
-          {resume.title}
-        </div>
+        {isEditing ? (
+          <div
+            className="flex items-center gap-1.5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Input
+              value={titleDraft}
+              onChange={(e: ChangeEvent<HTMLInputElement>): void => {
+                e.stopPropagation();
+                setTitleDraft(e.target.value);
+                if (titleError) setTitleError("");
+              }}
+              onClick={(e) => e.stopPropagation()}
+              onKeyDown={handleTitleKeyDown}
+              disabled={update.isPending}
+              maxLength={120}
+              aria-label="Resume title"
+              className="h-8 min-w-0 max-w-[280px] px-3"
+              autoFocus
+            />
+            <Button
+              type="button"
+              variant="soft"
+              size="iconSm"
+              onClick={(e) => {
+                e.stopPropagation();
+                e.preventDefault();
+                if (!update.isPending) void saveTitle();
+              }}
+              disabled={update.isPending || titleDraft.trim().length === 0}
+              aria-label="Save resume title"
+              title="Save"
+            >
+              {update.isPending ? (
+                <Loader2 size={13} className="animate-spin" />
+              ) : (
+                <Check size={13} />
+              )}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="iconSm"
+              onClick={(e) => cancelEditing(e)}
+              disabled={update.isPending}
+              aria-label="Cancel editing resume title"
+              title="Cancel"
+            >
+              <X size={13} />
+            </Button>
+          </div>
+        ) : (
+          <div
+            className="font-display text-base font-semibold truncate"
+            title={resume.title}
+          >
+            {resume.title}
+          </div>
+        )}
+        {titleError && isEditing && (
+          <div className="mt-1 text-xs text-[var(--danger)]">
+            {titleError}
+          </div>
+        )}
         <div className="text-xs text-[var(--ink-muted)] mt-0.5">
           Updated {relativeTime(resume.updatedAt)}
         </div>
@@ -49,6 +194,18 @@ export function ResumeRow({ resume }: ResumeRowProps): ReactElement {
         <Layers size={11} />
         {versionCount} version{(versionCount > 1 ? ("s") : (""))}
       </Badge>
+
+      {!isEditing && (
+        <button
+          onClick={startEditing}
+          disabled={update.isPending}
+          className="h-9 w-9 rounded-full hover:bg-[var(--surface-2)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--accent-strong)] transition-colors"
+          title="Edit"
+          aria-label="Edit resume title"
+        >
+          <Pencil size={15} />
+        </button>
+      )}
 
       <button
         onClick={remove}
