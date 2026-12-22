@@ -24,7 +24,8 @@ interface VersionPickerProps {
   versions: ResumeVersion[];
   value?: string;
   onChange: (versionId: string) => void;
-  exclude?: string;
+  minIndex?: number;
+  maxIndex?: number;
 }
 
 interface ModeToggleProps {
@@ -78,13 +79,14 @@ function VersionPicker({
   versions,
   value,
   onChange,
-  exclude,
+  minIndex = 0,
+  maxIndex = versions.length - 1,
 }: VersionPickerProps): ReactElement {
   return (
     <div className="inline-flex items-center gap-0.5 bg-[var(--surface)] border border-[var(--border)] p-0.5 rounded-full shadow-card">
-      {versions.map((v) => {
+      {versions.map((v, index) => {
         const active = value === v.id;
-        const disabled = v.id === exclude;
+        const disabled = index < minIndex || index > maxIndex;
         return (
           <button
             key={v.id}
@@ -113,18 +115,31 @@ function VersionPicker({
 function ModeToggle({ mode, onChange }: ModeToggleProps): ReactElement {
   return (
     <div className="inline-flex items-center gap-0.5 bg-[var(--surface-2)] border border-[var(--border)] p-0.5 rounded-full">
-      {MODES.map((m) => (
-        <button
-          key={m}
-          onClick={() => onChange(m)}
-          className={cn(
-            "h-7 px-3 text-[11px] font-semibold capitalize rounded-full transition-colors",
-            (mode === m ? ("bg-[var(--ink)] text-[var(--bg)]") : ("text-[var(--ink-muted)] hover:text-[var(--ink)]"))
-          )}
-        >
-          {m}
-        </button>
-      ))}
+      {MODES.map((m) => {
+        const active = mode === m;
+        return (
+          <button
+            key={m}
+            onClick={() => onChange(m)}
+            className={cn(
+              "h-7 px-3 text-[11px] font-semibold capitalize rounded-full transition-all",
+              active
+                ? "text-white shadow-card"
+                : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
+            )}
+            style={
+              active
+                ? {
+                    background:
+                      "linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%)",
+                  }
+                : undefined
+            }
+          >
+            {m}
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -146,7 +161,26 @@ export function DiffView({ resumeId, versions }: DiffViewProps): ReactElement {
   const [fromId, setFromId] = useState<string | undefined>(initialFrom);
   const [toId, setToId] = useState<string | undefined>(initialTo);
 
-  const { data, isLoading, error } = useDiff(resumeId, fromId, toId, mode);
+  const rawFromIndex = versions.findIndex((v) => v.id === fromId);
+  const rawToIndex = versions.findIndex((v) => v.id === toId);
+  const effectiveToIndex =
+    rawToIndex >= 1 ? rawToIndex : versions.length - 1;
+  const effectiveFromIndex =
+    rawFromIndex >= 0 && rawFromIndex < effectiveToIndex
+      ? rawFromIndex
+      : Math.max(0, effectiveToIndex - 1);
+
+  const effectiveFromId =
+    versions.length >= 2 ? versions[effectiveFromIndex].id : undefined;
+  const effectiveToId =
+    versions.length >= 2 ? versions[effectiveToIndex].id : undefined;
+
+  const { data, isLoading, error } = useDiff(
+    resumeId,
+    effectiveFromId,
+    effectiveToId,
+    mode
+  );
 
   if (versions.length < 2) {
     return (
@@ -158,8 +192,8 @@ export function DiffView({ resumeId, versions }: DiffViewProps): ReactElement {
     );
   }
 
-  const fromVersion = versions.find((v) => v.id === fromId);
-  const toVersion = versions.find((v) => v.id === toId);
+  const fromVersion = versions.find((v) => v.id === effectiveFromId);
+  const toVersion = versions.find((v) => v.id === effectiveToId);
   const fromLabel = (fromVersion ? (fromVersion.label) : ("—"));
   const toLabel = (toVersion ? (toVersion.label) : ("—"));
   const added = (data ? (countChars(data.changes, "added")) : (0));
@@ -184,9 +218,9 @@ export function DiffView({ resumeId, versions }: DiffViewProps): ReactElement {
         </span>
         <VersionPicker
           versions={versions}
-          value={fromId}
+          value={effectiveFromId}
           onChange={setFromId}
-          exclude={toId}
+          maxIndex={effectiveToIndex - 1}
         />
         <div
           className="h-8 w-8 rounded-full flex items-center justify-center text-white shadow-card"
@@ -202,9 +236,9 @@ export function DiffView({ resumeId, versions }: DiffViewProps): ReactElement {
         </span>
         <VersionPicker
           versions={versions}
-          value={toId}
+          value={effectiveToId}
           onChange={setToId}
-          exclude={fromId}
+          minIndex={effectiveFromIndex + 1}
         />
       </div>
 
