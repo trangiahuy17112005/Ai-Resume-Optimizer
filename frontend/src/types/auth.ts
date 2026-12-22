@@ -1,3 +1,5 @@
+export type AuthProvider = "local" | "google" | "github";
+
 export interface LoginCredentials {
   email: string;
   password: string;
@@ -12,18 +14,32 @@ export interface RegisterCredentials {
   agreeTerms?: boolean;
 }
 
+export interface ProfileUpdatePayload {
+  name?: string;
+  email?: string;
+  avatar?: string;
+}
+
+export interface ChangePasswordPayload {
+  currentPassword: string;
+  newPassword: string;
+}
+
 export interface User {
   id: string;
   name: string;
   email: string;
   avatar?: string;
   role: "user" | "admin";
+  authProviders: AuthProvider[];
 }
 
 export interface AuthResponse {
   user: User;
-  token: string;
-  refreshToken?: string;
+}
+
+export interface MessageResponse {
+  message: string;
 }
 
 export interface LoginFormErrors {
