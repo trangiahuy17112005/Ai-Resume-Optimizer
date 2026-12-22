@@ -16,7 +16,10 @@ import {
 import ApiError from "../utils/ApiError";
 import asyncHandler from "../utils/asyncHandler";
 import type { AnalyzeResumeInput } from "../validators/analysis";
-import type { UpdateResumeInput } from "../validators/resume";
+import {
+  listResumesQuerySchema,
+  type UpdateResumeInput,
+} from "../validators/resume";
 
 export const upload = asyncHandler(
   async (req: Request, res: Response): Promise<void> => {
@@ -42,8 +45,17 @@ export const list = asyncHandler(
       throw ApiError.unauthorized("Authentication required");
     }
 
-    const resumes = await listResumes(req.user.id);
-    res.json({ resumes });
+    const query = listResumesQuerySchema.safeParse(req.query);
+    if (!query.success) {
+      throw ApiError.badRequest("Invalid pagination query", query.error.issues);
+    }
+
+    const result = await listResumes(
+      req.user.id,
+      query.data.page,
+      query.data.limit
+    );
+    res.json(result);
   }
 );
 
