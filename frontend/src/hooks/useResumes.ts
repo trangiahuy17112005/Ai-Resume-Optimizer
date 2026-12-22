@@ -21,6 +21,8 @@ import type {
   RewritePayload,
   RewriteResponse,
   ResumeListResponse,
+  ResumeFormatFilter,
+  ResumeSortOption,
   UpdateResumePayload,
   UploadResponse,
 } from "../services/resume";
@@ -33,10 +35,16 @@ interface UploadVariables {
 
 export const resumeKeys = {
   all: ["resumes"],
-  list: (page?: number, limit = 6): (string | number)[] =>
+  list: (
+    page?: number,
+    limit = 6,
+    fileType: ResumeFormatFilter = "all",
+    sortBy: ResumeSortOption = "newest",
+    search = ""
+  ): (string | number)[] =>
     page === undefined
       ? [...resumeKeys.all, "list"]
-      : [...resumeKeys.all, "list", page, limit],
+      : [...resumeKeys.all, "list", page, limit, fileType, sortBy, search],
   detail: (id: string | undefined): unknown[] => [
     ...resumeKeys.all,
     "detail",
@@ -65,11 +73,15 @@ function requiredId(value: string | undefined, name: string): string {
 // Fetch one page of resumes.
 export function useResumesList(
   page = 1,
-  limit = 6
+  limit = 6,
+  fileType: ResumeFormatFilter = "all",
+  sortBy: ResumeSortOption = "newest",
+  search = ""
 ): UseQueryResult<ResumeListResponse> {
   return useQuery({
-    queryKey: resumeKeys.list(page, limit),
-    queryFn: (): Promise<ResumeListResponse> => resumeApi.list(page, limit),
+    queryKey: resumeKeys.list(page, limit, fileType, sortBy, search),
+    queryFn: (): Promise<ResumeListResponse> =>
+      resumeApi.list(page, limit, fileType, sortBy, search),
   });
 }
 

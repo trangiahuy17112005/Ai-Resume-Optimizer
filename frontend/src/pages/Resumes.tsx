@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight, FileText } from "lucide-react";
@@ -14,15 +14,44 @@ import { Skeleton } from "../components/ui/Skeleton";
 import { EmptyState } from "../components/ui/EmptyState";
 import { UploadDropzone } from "../components/resume/UploadDropzone";
 import { ResumeRow } from "../components/resume/ResumeRow";
+import { ResumeFilterBar } from "../components/resume/ResumeFilterBar";
 import { useResumesList } from "../hooks/useResumes";
-import type { Resume } from "../services/resume";
+import type {
+  Resume,
+  ResumeFormatFilter,
+  ResumeSortOption,
+} from "../services/resume";
 
 export default function Resumes(): ReactElement {
   const nav = useNavigate();
   const [page, setPage] = useState(1);
-  const { data: resumePage, isLoading } = useResumesList(page, 6);
+  const [searchInput, setSearchInput] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [formatFilter, setFormatFilter] = useState<ResumeFormatFilter>("all");
+  const [sortBy, setSortBy] = useState<ResumeSortOption>("newest");
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      setSearchQuery(searchInput.trim());
+      setPage(1);
+    }, 300);
+
+    return () => window.clearTimeout(timeout);
+  }, [searchInput]);
+
+  const { data: resumePage, isLoading } = useResumesList(
+    page,
+    6,
+    formatFilter,
+    sortBy,
+    searchQuery
+  );
   const resumes = resumePage?.resumes;
   const pagination = resumePage?.pagination;
+  const normalizedSearch = searchInput.trim().toLocaleLowerCase();
+  const visibleResumes = resumes?.filter((resume) => {
+    if (!normalizedSearch) return true;
+    return resume.title.toLocaleLowerCase().includes(normalizedSearch);
+  });
 
   function handleUploaded(resume: Resume): void {
     nav(`/resumes/${resume.id}`);
@@ -51,6 +80,21 @@ export default function Resumes(): ReactElement {
         </div>
 
         <div className="lg:col-span-7 space-y-3">
+          <ResumeFilterBar
+            searchQuery={searchInput}
+            onSearchChange={setSearchInput}
+            formatFilter={formatFilter}
+            onFormatChange={(format) => {
+              setFormatFilter(format);
+              setPage(1);
+            }}
+            sortBy={sortBy}
+            onSortChange={(sort) => {
+              setSortBy(sort);
+              setPage(1);
+            }}
+          />
+
           {isLoading && (
             <>
               <Skeleton className="h-[88px] rounded-2xl" />
@@ -59,21 +103,29 @@ export default function Resumes(): ReactElement {
             </>
           )}
 
-          {!isLoading && resumes && resumes.length === 0 ? (
+          {!isLoading && visibleResumes && visibleResumes.length === 0 ? (
             <EmptyState
               icon={FileText}
-              title="No resumes yet"
-              description="Drop your first PDF or DOCX on the left to get started — we'll parse it, score it, and suggest stronger bullets."
+              title={
+                formatFilter === "all" && !normalizedSearch
+                  ? "No resumes yet"
+                  : "No matching resumes"
+              }
+              description={
+                formatFilter === "all" && !normalizedSearch
+                  ? "Drop your first PDF or DOCX on the left to get started — we'll parse it, score it, and suggest stronger bullets."
+                  : "Try a different search or file format."
+              }
             />
           ) : null}
 
-          {!isLoading && resumes
-            ? resumes.map((resume) => (
+          {!isLoading && visibleResumes
+            ? visibleResumes.map((resume) => (
                 <ResumeRow
                   key={resume.id}
                   resume={resume}
                   onDeleted={() => {
-                    if (resumes.length === 1 && page > 1) {
+                    if (resumes?.length === 1 && page > 1) {
                       setPage((currentPage) => currentPage - 1);
                     }
                   }}

@@ -10,6 +10,8 @@ import {
 } from "../lib/mock";
 
 export type DiffMode = "words" | "lines";
+export type ResumeFormatFilter = "all" | "pdf" | "docx";
+export type ResumeSortOption = "newest" | "oldest" | "title";
 
 export interface Resume {
   id: string;
@@ -204,9 +206,17 @@ export interface RewritePayload {
 }
 
 export const resumeApi = {
-  list: (page = 1, limit = 6): Promise<ResumeListResponse> =>
+  list: (
+    page = 1,
+    limit = 6,
+    fileType: ResumeFormatFilter = "all",
+    sortBy: ResumeSortOption = "newest",
+    search = ""
+  ): Promise<ResumeListResponse> =>
     apiClient
-      .get<ResumeListResponse>("/resumes", { params: { page, limit } })
+      .get<ResumeListResponse>("/resumes", {
+        params: { page, limit, fileType, sortBy, search },
+      })
       .then((r) => r.data),
 
   get: (id: string): Promise<ResumeDetail> =>
