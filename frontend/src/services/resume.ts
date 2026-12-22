@@ -1,18 +1,12 @@
-// RESUME API — backed by mocks while the backend is offline.
-// TO ENABLE THE REAL BACKEND:
-//   1. Uncomment each `apiClient.get(...)` line below.
-//   2. Delete the mock implementation block underneath.
-//   3. Delete the import from "../lib/mock".
+// Resume CRUD/upload uses the real backend; diff/create stay mocked until their
+// phases are implemented.
 
-// import { apiClient } from "./client";
-
+import { apiClient } from "./client";
 import {
-  mockAnalyses,
   mockDelay,
   mockDiff,
   mockResumeDetail,
   mockResumes,
-  mockResumeVersion,
 } from "../lib/mock";
 
 export type DiffMode = "words" | "lines";
@@ -190,99 +184,59 @@ export interface RewritePayload {
 }
 
 export const resumeApi = {
-  // list: () => apiClient.get<ResumeListResponse>("/resumes").then((r) => r.data),
-  list: async (): Promise<ResumeListResponse> => {
-    await mockDelay();
-    return { resumes: mockResumes };
-  },
+  list: (): Promise<ResumeListResponse> =>
+    apiClient.get<ResumeListResponse>("/resumes").then((r) => r.data),
 
-  // get: (id) => apiClient.get<ResumeDetail>(`/resumes/${id}`).then((r) => r.data),
-  get: async (id: string): Promise<ResumeDetail> => {
-    await mockDelay();
-    return { ...mockResumeDetail, id };
-  },
+  get: (id: string): Promise<ResumeDetail> =>
+    apiClient.get<ResumeDetail>(`/resumes/${id}`).then((r) => r.data),
 
-  // getVersion: (id, versionId) =>
-  //   apiClient.get<ResumeVersionResponse>(`/resumes/${id}/versions/${versionId}`).then((r) => r.data),
-  getVersion: async (
+  getVersion: (
     id: string,
     versionId: string
-  ): Promise<ResumeVersionResponse> => {
-    await mockDelay();
-    return {
-      version: { ...mockResumeVersion, id: versionId, resumeId: id },
-    };
-  },
+  ): Promise<ResumeVersionResponse> =>
+    apiClient
+      .get<ResumeVersionResponse>(`/resumes/${id}/versions/${versionId}`)
+      .then((r) => r.data),
 
-  // analysisForVersion: (id, versionId) =>
-  //   apiClient.get<AnalysisResponse>(`/resumes/${id}/versions/${versionId}/analysis`).then((r) => r.data),
-  analysisForVersion: async (
+  // No fake analysis data until the analysis phase is implemented.
+  analysisForVersion: (
     id: string,
     versionId: string
   ): Promise<AnalysisResponse> => {
-    await mockDelay();
-    return {
-      analysis: { ...mockAnalyses[0], resumeId: id, versionId },
-    };
+    void id;
+    void versionId;
+    return Promise.reject(new Error("No analysis yet for this version"));
   },
 
-  // analyses: (id) => apiClient.get<AnalysesResponse>(`/resumes/${id}/analyses`).then((r) => r.data),
-  analyses: async (id: string): Promise<AnalysesResponse> => {
-    await mockDelay();
-    return {
-      analyses: mockAnalyses.map((analysis) => ({
-        ...analysis,
-        resumeId: id,
-      })),
-    };
+  analyses: (id: string): Promise<AnalysesResponse> => {
+    void id;
+    return Promise.resolve({ analyses: [] });
   },
 
-  // upload: (file, title) =>
-  //   apiClient.post<UploadResponse>("/resumes/upload", { file, title }).then((r) => r.data),
-  upload: async (file: File, title: string): Promise<UploadResponse> => {
-    await mockDelay();
-    return {
-      resume: { ...mockResumes[0], title, fileName: file.name },
-    };
+  upload: (file: File, title: string): Promise<UploadResponse> => {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    if (title.trim().length > 0) {
+      formData.append("title", title.trim());
+    }
+
+    return apiClient
+      .post<UploadResponse>("/resumes/upload", formData)
+      .then((r) => r.data);
   },
 
-  // analyze: (id, data) => apiClient.post<AnalysisResponse>(`/resumes/${id}/analyze`, data).then((r) => r.data),
-  analyze: async (
-    id: string,
-    data: AnalyzePayload
-  ): Promise<AnalysisResponse> => {
-    await mockDelay();
-
-    const versionId = data.versionId
-      ? data.versionId
-      : mockAnalyses[0].versionId;
-
-    return {
-      analysis: {
-        ...mockAnalyses[0],
-        resumeId: id,
-        versionId,
-      },
-    };
+  // AI analysis and rewrites arrive in a later phase.
+  analyze: (id: string, data: AnalyzePayload): Promise<AnalysisResponse> => {
+    void id;
+    void data;
+    return Promise.reject(new Error("AI analysis is not available yet"));
   },
 
-  // rewrite: (id, data) => apiClient.post<RewriteResponse>(`/resumes/${id}/rewrite`, data).then((r) => r.data),
-  rewrite: async (
-    id: string,
-    data: RewritePayload
-  ): Promise<RewriteResponse> => {
-    await mockDelay();
-
-    const versionId = data.versionId ? data.versionId : "v4";
-
-    return {
-      appliedCount: 3,
-      version: {
-        ...mockResumeVersion,
-        id: versionId,
-        resumeId: id,
-      },
-    };
+  rewrite: (id: string, data: RewritePayload): Promise<RewriteResponse> => {
+    void id;
+    void data;
+    return Promise.reject(new Error("AI rewrite is not available yet"));
   },
 
   // diff: (id, from, to, mode) =>
@@ -310,29 +264,9 @@ export const resumeApi = {
     };
   },
 
-  // update: (id, data) => apiClient.patch<ResumeDetail>(`/resumes/${id}`, data).then((r) => r.data),
-  update: async (
-    id: string,
-    data: UpdateResumePayload
-  ): Promise<ResumeDetail> => {
-    await mockDelay();
+  update: (id: string, data: UpdateResumePayload): Promise<ResumeDetail> =>
+    apiClient.patch<ResumeDetail>(`/resumes/${id}`, data).then((r) => r.data),
 
-    return {
-      ...mockResumeDetail,
-      ...data,
-      id,
-      updatedAt: new Date(),
-    };
-  },
-
-  // remove: (id) => apiClient.delete(`/resumes/${id}`).then(() => undefined),
-  remove: async (id: string): Promise<void> => {
-    await mockDelay();
-
-    const index = mockResumes.findIndex((resume) => resume.id === id);
-
-    if (index >= 0) {
-      mockResumes.splice(index, 1);
-    }
-  },
+  remove: (id: string): Promise<void> =>
+    apiClient.delete(`/resumes/${id}`).then(() => undefined),
 };

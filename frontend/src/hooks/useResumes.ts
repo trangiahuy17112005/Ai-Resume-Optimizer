@@ -21,6 +21,7 @@ import type {
   ResumeVersion,
   RewritePayload,
   RewriteResponse,
+  UpdateResumePayload,
   UploadResponse,
 } from "../services/resume";
 import { dashboardKey } from "./useDashboard";
@@ -207,6 +208,29 @@ export function useApplyRewrites(
     },
     onError: (error: Error): void => {
       toast.error("Couldn't apply rewrites", error.message);
+    },
+  });
+}
+
+// Rename a resume
+export function useUpdateResume(
+  id: string
+): UseMutationResult<ResumeDetail, Error, UpdateResumePayload> {
+  const queryClient = useQueryClient();
+  const toast = useToast();
+
+  return useMutation({
+    mutationFn: (data: UpdateResumePayload): Promise<ResumeDetail> =>
+      resumeApi.update(id, data),
+    onSuccess: (data: ResumeDetail): void => {
+      queryClient.setQueryData<ResumeDetail>(resumeKeys.detail(id), data);
+      queryClient.invalidateQueries({ queryKey: resumeKeys.detail(id) });
+      queryClient.invalidateQueries({ queryKey: ["resumes"] });
+      queryClient.invalidateQueries({ queryKey: ["resume", id] });
+      toast.success("Title updated", data.title);
+    },
+    onError: (error: Error): void => {
+      toast.error("Couldn't update title", error.message);
     },
   });
 }
