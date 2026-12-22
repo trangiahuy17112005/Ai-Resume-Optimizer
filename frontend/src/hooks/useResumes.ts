@@ -16,11 +16,11 @@ import type {
   AnalyzePayload,
   Diff,
   DiffMode,
-  Resume,
   ResumeDetail,
   ResumeVersion,
   RewritePayload,
   RewriteResponse,
+  ResumeListResponse,
   UpdateResumePayload,
   UploadResponse,
 } from "../services/resume";
@@ -33,7 +33,10 @@ interface UploadVariables {
 
 export const resumeKeys = {
   all: ["resumes"],
-  list: (): string[] => [...resumeKeys.all, "list"],
+  list: (page?: number, limit = 6): (string | number)[] =>
+    page === undefined
+      ? [...resumeKeys.all, "list"]
+      : [...resumeKeys.all, "list", page, limit],
   detail: (id: string | undefined): unknown[] => [
     ...resumeKeys.all,
     "detail",
@@ -59,12 +62,14 @@ function requiredId(value: string | undefined, name: string): string {
   return value;
 }
 
-// Fetch the resume list for the resumes page
-export function useResumesList(): UseQueryResult<Resume[]> {
+// Fetch one page of resumes.
+export function useResumesList(
+  page = 1,
+  limit = 6
+): UseQueryResult<ResumeListResponse> {
   return useQuery({
-    queryKey: resumeKeys.list(),
-    queryFn: (): Promise<Resume[]> =>
-      resumeApi.list().then((data) => data.resumes),
+    queryKey: resumeKeys.list(page, limit),
+    queryFn: (): Promise<ResumeListResponse> => resumeApi.list(page, limit),
   });
 }
 

@@ -152,6 +152,12 @@ export interface Diff {
 
 export interface ResumeListResponse {
   resumes: Resume[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
 }
 
 export interface ResumeVersionResponse {
@@ -198,8 +204,10 @@ export interface RewritePayload {
 }
 
 export const resumeApi = {
-  list: (): Promise<ResumeListResponse> =>
-    apiClient.get<ResumeListResponse>("/resumes").then((r) => r.data),
+  list: (page = 1, limit = 6): Promise<ResumeListResponse> =>
+    apiClient
+      .get<ResumeListResponse>("/resumes", { params: { page, limit } })
+      .then((r) => r.data),
 
   get: (id: string): Promise<ResumeDetail> =>
     apiClient.get<ResumeDetail>(`/resumes/${id}`).then((r) => r.data),
