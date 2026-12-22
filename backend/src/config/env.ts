@@ -9,7 +9,10 @@ interface AppConfig {
   mongoUri: string;
   jwtSecret: string;
   jwtExpiresIn: string;
+  refreshTokenSecret: string;
+  refreshTokenTtlDays: number;
   cookieName: string;
+  refreshCookieName: string;
   clientOrigins: string[];
   uploadDir: string;
   maxUploadMb: number;
@@ -63,6 +66,18 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
+const isProd = process.env.NODE_ENV === "production";
+const jwtSecret = getEnv("JWT_SECRET");
+const refreshTokenSecret =
+  process.env.REFRESH_TOKEN_SECRET ||
+  (isProd ? "" : jwtSecret);
+
+if (!refreshTokenSecret) {
+  console.error("Missing required env var in production: REFRESH_TOKEN_SECRET");
+  process.exit(1);
+}
+
+const refreshTokenTtlDays = Number(process.env.REFRESH_TOKEN_TTL_DAYS) || 7;
 const maxUploadMb = Number(process.env.MAX_UPLOAD_MB) || 5;
 const uploadDir = path.resolve(
   __dirname,
@@ -74,9 +89,12 @@ const env: AppConfig = {
   nodeEnv: process.env.NODE_ENV || "development",
   port: Number(process.env.PORT) || 5000,
   mongoUri: getEnv("MONGO_URI"),
-  jwtSecret: getEnv("JWT_SECRET"),
-  jwtExpiresIn: process.env.JWT_EXPIRES_IN || "7d",
+  jwtSecret,
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN || "15m",
+  refreshTokenSecret,
+  refreshTokenTtlDays,
   cookieName: process.env.COOKIE_NAME || "arr_token",
+  refreshCookieName: process.env.REFRESH_COOKIE_NAME || "arr_refresh",
   clientOrigins: (process.env.CLIENT_ORIGIN || "http://localhost:5173,http://localhost:5174")
     .split(",")
     .map((origin) => origin.trim())
@@ -86,7 +104,7 @@ const env: AppConfig = {
   geminiApiKey: process.env.GEMINI_API_KEY || "",
   geminiModel: process.env.GEMINI_MODEL || "gemini-2.5-flash",
   trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
-  isProd: process.env.NODE_ENV === "production",
+  isProd,
 };
 
 export default env;
