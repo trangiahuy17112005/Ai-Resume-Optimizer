@@ -5,6 +5,9 @@ export { analyzeResumeSchema } from "./analysis";
 export const listResumesQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(6),
+  fileType: z.enum(["all", "pdf", "docx"]).default("all"),
+  sortBy: z.enum(["newest", "oldest", "title"]).default("newest"),
+  search: z.string().trim().max(120).default(""),
 });
 
 export type ListResumesQuery = z.infer<typeof listResumesQuerySchema>;

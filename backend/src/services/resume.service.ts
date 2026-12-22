@@ -4,7 +4,10 @@ import mongoose from "mongoose";
 import path from "node:path";
 
 import env from "../config/env";
-import { Resume, type ResumeFileType } from "../models/Resume";
+import {
+  Resume,
+  type ResumeFileType,
+} from "../models/Resume";
 import { ResumeVersion } from "../models/ResumeVersion";
 import ApiError from "../utils/ApiError";
 import {
@@ -257,7 +260,10 @@ export async function uploadResume(
 export async function listResumes(
   userId: string,
   page = 1,
-  limit = 6
+  limit = 6,
+  fileType: "all" | ResumeFileType = "all",
+  sortBy: "newest" | "oldest" | "title" = "newest",
+  search = ""
 ): Promise<{
   resumes: SerializedResume[];
   pagination: {
@@ -267,11 +273,26 @@ export async function listResumes(
     totalPages: number;
   };
 }> {
-  const filter = { userId };
+  const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const filter = {
+    userId,
+    ...(fileType !== "all" ? { fileType } : {}),
+    ...(escapedSearch
+      ? {
+          title: { $regex: escapedSearch, $options: "i" },
+        }
+      : {}),
+  };
+  const sort: Record<string, 1 | -1> =
+    sortBy === "title"
+      ? { title: 1 }
+      : sortBy === "oldest"
+        ? { updatedAt: 1 }
+        : { updatedAt: -1 };
   const skip = (page - 1) * limit;
   const [documents, total] = await Promise.all([
     Resume.find(filter)
-      .sort({ updatedAt: -1 })
+      .sort(sort)
       .skip(skip)
       .limit(limit)
       .lean(),

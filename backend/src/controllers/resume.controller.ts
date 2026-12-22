@@ -53,7 +53,10 @@ export const list = asyncHandler(
     const result = await listResumes(
       req.user.id,
       query.data.page,
-      query.data.limit
+      query.data.limit,
+      query.data.fileType,
+      query.data.sortBy,
+      query.data.search
     );
     res.json(result);
   }
