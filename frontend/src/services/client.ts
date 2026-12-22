@@ -1,54 +1,68 @@
-// ─────────────────────────────────────────────────────────────────────────────
-// API CLIENT — Axios instance.
-// Disabled in the boilerplate (no backend yet). Uncomment when the backend
-// is connected, and delete the `apiClient = null` placeholder below.
-// ─────────────────────────────────────────────────────────────────────────────
+import axios from "axios";
+import type { AxiosError, AxiosResponse } from "axios";
 
-// import axios, {
-//   type AxiosError,
-//   type AxiosResponse,
-// } from "axios";
+interface ApiErrorBody {
+  message?: string;
+  details?: unknown;
+}
 
-// interface ApiErrorBody {
-//   message?: string;
-//   details?: unknown;
-// }
+interface ApiErrorPayload {
+  error?: ApiErrorBody;
+}
 
-// interface ApiErrorPayload {
-//   error?: ApiErrorBody;
-// }
+export class ApiClientError extends Error {
+  readonly status: number | null;
+  readonly details: unknown;
 
-// interface ApiError {
-//   status?: number;
-//   message: string;
-//   details?: unknown;
-//   original: AxiosError<ApiErrorPayload>;
-// }
+  constructor(message: string, status: number | null, details: unknown) {
+    super(message);
+    this.name = "ApiClientError";
+    this.status = status;
+    this.details = details;
+  }
+}
 
-// export const apiClient = axios.create({
-//   baseURL: "/api",
-//   withCredentials: true,
-//   headers: { "Content-Type": "application/json" },
-// });
+const configuredApiUrl = import.meta.env.VITE_API_URL;
+const apiBaseUrl: string =
+  typeof configuredApiUrl === "string" && configuredApiUrl.length > 0
+    ? configuredApiUrl
+    : "/api";
 
-// apiClient.interceptors.response.use(
-//   (res: AxiosResponse): AxiosResponse => res,
-//   (err: AxiosError<ApiErrorPayload>): Promise<never> => {
-//     const message =
-//       err.response?.data?.error?.message ||
-//       err.message ||
-//       "Request failed";
+export const apiClient = axios.create({
+  baseURL: apiBaseUrl,
+  withCredentials: true,
+});
 
-//     const error: ApiError = {
-//       status: err.response?.status,
-//       message,
-//       details: err.response?.data?.error?.details,
-//       original: err,
-//     };
+// Normalize API and network failures into a single Error shape.
+function normalizeError(error: unknown): ApiClientError {
+  if (error instanceof ApiClientError) {
+    return error;
+  }
 
-//     return Promise.reject(error);
-//   }
-// );
+  if (axios.isAxiosError(error)) {
+    const axiosError = error as AxiosError<ApiErrorPayload>;
+    const response = axiosError.response ? axiosError.response : null;
+    const payload = response ? response.data : null;
+    const body = payload && payload.error ? payload.error : null;
+    const message =
+      body && body.message
+        ? body.message
+        : axiosError.message
+          ? axiosError.message
+          : "Request failed";
+    const details = body && body.details !== undefined ? body.details : null;
 
-// Placeholder so existing imports from "./client" don't break while mocked.
-export const apiClient = null;
+    return new ApiClientError(message, response ? response.status : null, details);
+  }
+
+  if (error instanceof Error) {
+    return new ApiClientError(error.message, null, null);
+  }
+
+  return new ApiClientError("Request failed", null, null);
+}
+
+apiClient.interceptors.response.use(
+  (response: AxiosResponse): AxiosResponse => response,
+  (error: unknown): Promise<never> => Promise.reject(normalizeError(error))
+);
