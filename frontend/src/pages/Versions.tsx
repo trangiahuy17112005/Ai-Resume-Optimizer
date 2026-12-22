@@ -132,7 +132,7 @@ export default function Versions(): ReactElement {
               className={cn(
                 "h-8 px-3.5 text-xs font-medium rounded-full transition-colors",
                 filter === option.key
-                  ? "bg-[var(--ink)] text-[var(--bg)]"
+                  ? "bg-blue-600 text-white"
                   : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
               )}
             >

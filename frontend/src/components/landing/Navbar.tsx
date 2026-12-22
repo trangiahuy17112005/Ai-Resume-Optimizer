@@ -66,7 +66,7 @@ export function Navbar(): ReactElement {
                 className={cn(
                   "px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-colors",
                   activeHref === l.href
-                    ? "bg-[var(--ink)] text-[var(--bg)] shadow-card"
+                    ? "bg-blue-600 text-white shadow-card"
                     : "text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-2)]"
                 )}
               >
@@ -84,7 +84,7 @@ export function Navbar(): ReactElement {
             </Link>
             <Link
               to="/register"
-              className="group inline-flex items-center gap-1.5 h-9 pl-4 pr-3.5 rounded-full bg-[var(--ink)] text-[var(--bg)] text-[13px] font-semibold hover:opacity-90 active:scale-[0.98] transition-all"
+              className="group inline-flex items-center gap-1.5 h-9 pl-4 pr-3.5 rounded-full bg-blue-600 text-white text-[13px] font-semibold hover:bg-blue-700 active:scale-[0.98] transition-all"
             >
               Get started
               <ArrowRight
@@ -120,7 +120,7 @@ export function Navbar(): ReactElement {
                 className={cn(
                   "block px-3 py-2 rounded-xl text-sm font-medium transition-colors",
                   activeHref === l.href
-                    ? "bg-[var(--ink)] text-[var(--bg)] shadow-card"
+                    ? "bg-blue-600 text-white shadow-card"
                     : "text-[var(--ink)] hover:bg-[var(--surface-2)]"
                 )}
               >

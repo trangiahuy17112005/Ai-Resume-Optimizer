@@ -34,9 +34,13 @@ interface ResumeRowData extends Resume {
 
 interface ResumeRowProps {
   resume: ResumeRowData;
+  onDeleted?: () => void;
 }
 
-export function ResumeRow({ resume }: ResumeRowProps): ReactElement {
+export function ResumeRow({
+  resume,
+  onDeleted,
+}: ResumeRowProps): ReactElement {
   const nav = useNavigate();
   const del = useDeleteResume();
   const update = useUpdateResume(resume.id);
@@ -50,6 +54,7 @@ export function ResumeRow({ resume }: ResumeRowProps): ReactElement {
     e.preventDefault();
     if (!confirm("Delete this resume and all its versions?")) return;
     await del.mutateAsync(resume.id);
+    onDeleted?.();
   }
 
   function startEditing(

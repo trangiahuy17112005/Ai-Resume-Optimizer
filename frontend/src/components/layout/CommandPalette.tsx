@@ -110,7 +110,8 @@ export function CommandPalette({
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
-  const { data: resumes } = useResumesList();
+  const { data: resumePage } = useResumesList(1, 50);
+  const resumes = resumePage?.resumes;
 
   useEffect((): (() => void) | undefined => {
     if (open) {

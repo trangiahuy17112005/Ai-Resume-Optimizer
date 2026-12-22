@@ -193,7 +193,7 @@ export function HowItWorks(): ReactElement {
   return (
     <section
       id="how-it-works"
-      className="relative px-3 sm:px-6 mt-28 sm:mt-36"
+      className="relative scroll-mt-24 px-3 sm:px-6 mt-28 sm:mt-36"
       style={{ maxWidth: 1240, marginLeft: "auto", marginRight: "auto" }}
     >
       <SectionHeader

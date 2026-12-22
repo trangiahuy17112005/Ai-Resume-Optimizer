@@ -33,7 +33,7 @@ export function DashboardPreviewSection(): ReactElement {
   return (
     <section
       id="dashboard-preview"
-      className="px-3 sm:px-6 mt-28 sm:mt-36"
+      className="scroll-mt-24 px-3 sm:px-6 mt-28 sm:mt-36"
       style={{ maxWidth: 1240, marginLeft: "auto", marginRight: "auto" }}
     >
       <SectionHeader

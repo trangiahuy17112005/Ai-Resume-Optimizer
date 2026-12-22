@@ -142,7 +142,7 @@ export default function History(): ReactElement {
               className={cn(
                 "h-9 px-3.5 text-xs font-medium rounded-full transition-colors inline-flex items-center gap-1.5",
                 isActive
-                  ? "bg-[var(--ink)] text-[var(--bg)]"
+                  ? "bg-blue-600 text-white"
                   : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
               )}
             >
@@ -152,7 +152,7 @@ export default function History(): ReactElement {
                 className={cn(
                   "tabular text-[10px] px-1.5 py-0.5 rounded-full",
                   isActive
-                    ? "bg-white/15 text-[var(--bg)]"
+                    ? "bg-white/20 text-white"
                     : "bg-[var(--surface-2)] text-[var(--ink-muted)]"
                 )}
               >
