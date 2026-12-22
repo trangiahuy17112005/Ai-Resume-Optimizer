@@ -62,7 +62,7 @@ Requirements:
   - No bullet structure for experience/projects: -5
   - Do NOT deduct points for PDF extraction artifacts (line wraps, spaced-out headings, or 2-column interleaving).
 - Today is ${currentDate}. Interpret 2-digit years such as "25" or "26" as 2025 or 2026. Any date on or before ${currentDate} is in the past and must NEVER be flagged as a future date. Do not rely on training-data cutoffs to judge dates.
-- If a useful rewrite would need an unsupported metric, use a clear placeholder such as "[add verified metric]" rather than fabricating one.
+- Do NOT insert bracketed placeholders like [add metric] or [add verified ...] into bulletRewrites. Only rewrite bullets that actually need stronger phrasing or clarity. If no genuine improvement is needed, return an empty bulletRewrites array [].
 - Preserve dates as written. Do not infer, correct, or rewrite project date ranges.
 - Keep each rewrite grounded in an exact bullet from the resume; omit rewrites when there is no suitable bullet.
 - Do not wrap the JSON in Markdown fences.
