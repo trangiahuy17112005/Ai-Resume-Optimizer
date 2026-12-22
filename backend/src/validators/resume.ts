@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export { analyzeResumeSchema } from "./analysis";
+export { rewriteResumeSchema } from "./rewrite";
 
 export const listResumesQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
