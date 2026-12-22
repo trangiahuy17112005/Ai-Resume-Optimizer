@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import helmet from "helmet";
 import morgan from "morgan";
 
 import env from "./config/env";
@@ -10,10 +11,11 @@ import healthRouter from "./routes/health";
 
 const app = express();
 
-app.set("trust proxy", 1);
+app.set("trust proxy", env.trustProxy);
+app.use(helmet());
 app.use(
   cors({
-    origin: true, // reflect request origin – allows everything while keeping credentials working
+    origin: env.clientOrigins,
     credentials: true,
   })
 );
