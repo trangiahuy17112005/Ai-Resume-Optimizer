@@ -22,6 +22,7 @@ import { Badge } from "../ui/Badge";
 import { Input } from "../ui/Input";
 import { Button } from "../ui/Button";
 import { relativeTime } from "../../lib/utils";
+import { DeleteResumeDialog } from "./DeleteResumeDialog";
 import {
   useDeleteResume,
   useUpdateResume,
@@ -46,15 +47,23 @@ export function ResumeRow({
   const update = useUpdateResume(resume.id);
   const versionCount = resume.latestVersionNumber || 1;
   const [isEditing, setIsEditing] = useState<boolean>(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState<boolean>(false);
   const [titleDraft, setTitleDraft] = useState<string>(resume.title);
   const [titleError, setTitleError] = useState<string>("");
 
-  async function remove(e: MouseEvent<HTMLButtonElement>): Promise<void> {
+  function remove(e: MouseEvent<HTMLButtonElement>): void {
     e.stopPropagation();
     e.preventDefault();
-    if (!confirm("Delete this resume and all its versions?")) return;
-    await del.mutateAsync(resume.id);
-    onDeleted?.();
+    setIsDeleteDialogOpen(true);
+  }
+
+  function confirmRemove(): void {
+    del.mutate(resume.id, {
+      onSuccess: () => {
+        setIsDeleteDialogOpen(false);
+        onDeleted?.();
+      },
+    });
   }
 
   function startEditing(
@@ -222,6 +231,14 @@ export function ResumeRow({
       </button>
 
       <ChevronRight size={16} className="text-[var(--ink-muted)]" />
+
+      <DeleteResumeDialog
+        open={isDeleteDialogOpen}
+        resumeTitle={resume.title}
+        isDeleting={del.isPending}
+        onClose={() => setIsDeleteDialogOpen(false)}
+        onConfirm={confirmRemove}
+      />
     </Card>
   );
 }
