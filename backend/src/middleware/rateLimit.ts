@@ -30,3 +30,12 @@ export const uploadLimiter = rateLimit({
   legacyHeaders: false,
   handler: limitHandler,
 });
+
+export const analyzeLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 10,
+  keyGenerator: (req) => req.user?.id || "unauthenticated",
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: limitHandler,
+});

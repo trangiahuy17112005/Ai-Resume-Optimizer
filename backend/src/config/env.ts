@@ -18,6 +18,9 @@ interface AppConfig {
   maxUploadMb: number;
   geminiApiKey: string;
   geminiModel: string;
+  geminiFallbackModels: string[];
+  groqApiKey: string;
+  groqModel: string;
   trustProxy: number | false | string;
   isProd: boolean;
 }
@@ -103,6 +106,12 @@ const env: AppConfig = {
   maxUploadMb,
   geminiApiKey: process.env.GEMINI_API_KEY || "",
   geminiModel: process.env.GEMINI_MODEL || "gemini-2.5-flash",
+  geminiFallbackModels: (process.env.GEMINI_FALLBACK_MODELS || "")
+    .split(",")
+    .map((model) => model.trim())
+    .filter((model) => model.length > 0),
+  groqApiKey: process.env.GROQ_API_KEY || "",
+  groqModel: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
   trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
   isProd,
 };
