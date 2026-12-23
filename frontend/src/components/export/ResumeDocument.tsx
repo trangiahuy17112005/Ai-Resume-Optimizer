@@ -309,7 +309,12 @@ interface ParsedExperience {
 interface ParsedProject {
   name?: string;
   tech?: string[];
+  period?: string;
+  date?: string;
+  bullets?: string[];
   description?: string;
+  link?: string;
+  url?: string;
   links?: ParsedLink[];
 }
 
@@ -496,28 +501,44 @@ export function ResumeDocument({
         {projects.length > 0 ? (
           <View style={styles.section}>
             <SectionHeader>Projects</SectionHeader>
-            {projects.map((proj, i) => (
-              <View key={i} style={styles.projItem} wrap={false}>
-                <View style={styles.projHeader}>
-                  <Text style={styles.projName}>{proj.name}</Text>
-                  {proj.tech && proj.tech.length > 0 ? (
-                    <Text style={styles.projTech}>{proj.tech.join(" · ")}</Text>
+            {projects.map((proj, i) => {
+              const period = proj.period || proj.date;
+              const projLinks = [...(proj.links ?? [])];
+              const directUrl = proj.link || proj.url;
+              if (directUrl && !projLinks.some((l) => l.url === directUrl)) {
+                projLinks.push({ label: "Repository / Demo", url: directUrl });
+              }
+
+              return (
+                <View key={i} style={styles.projItem} wrap={false}>
+                  <View style={styles.projHeader}>
+                    <Text style={styles.projName}>
+                      {proj.name}
+                      {period ? ` · ${period}` : ""}
+                    </Text>
+                    {proj.tech && proj.tech.length > 0 ? (
+                      <Text style={styles.projTech}>
+                        {proj.tech.join(" · ")}
+                      </Text>
+                    ) : null}
+                  </View>
+                  {proj.bullets && proj.bullets.length > 0 ? (
+                    proj.bullets.map((b, j) => <Bullet key={j}>{b}</Bullet>)
+                  ) : proj.description ? (
+                    <Text style={styles.projDesc}>{proj.description}</Text>
+                  ) : null}
+                  {projLinks.length > 0 ? (
+                    <View style={styles.projLinks}>
+                      {projLinks.map((l, j) => (
+                        <Link key={j} src={l.url} style={styles.projLink}>
+                          {l.label || shortenUrl(l.url || "")}
+                        </Link>
+                      ))}
+                    </View>
                   ) : null}
                 </View>
-                {proj.description ? (
-                  <Text style={styles.projDesc}>{proj.description}</Text>
-                ) : null}
-                {proj.links && proj.links.length > 0 ? (
-                  <View style={styles.projLinks}>
-                    {proj.links.map((l, j) => (
-                      <Link key={j} src={l.url} style={styles.projLink}>
-                        {l.label || shortenUrl(l.url || "")}
-                      </Link>
-                    ))}
-                  </View>
-                ) : null}
-              </View>
-            ))}
+              );
+            })}
           </View>
         ) : null}
 

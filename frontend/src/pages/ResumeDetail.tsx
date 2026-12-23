@@ -44,6 +44,7 @@ import { BulletRewrites } from "../components/analysis/BulletRewrites";
 import { VersionSwitcher } from "../components/resume/VersionSwitcher";
 import { DiffView } from "../components/resume/DiffView";
 import { relativeTime } from "../lib/utils";
+import { ApiClientError } from "../services/client";
 import {
   useResume,
   useAnalysisForVersion,
@@ -98,6 +99,9 @@ export default function ResumeDetail(): ReactElement {
     activeVersionId ? activeVersionId : undefined
   );
   const analysis = analysisQuery.data;
+  const analysisNotFound =
+    analysisQuery.error instanceof ApiClientError &&
+    analysisQuery.error.status === 404;
 
   const analyze = useAnalyzeResume(id ? id : "");
   const applyRewrites = useApplyRewrites(id ? id : "");
@@ -357,11 +361,19 @@ export default function ResumeDetail(): ReactElement {
         )}
       </Card>
 
-      {!analysis && !analysisQuery.isLoading && (
+      {!analysis && analysisNotFound && (
         <EmptyState
           icon={Activity}
-          title="No analysis yet for this version"
+          title="No analysis yet"
           description="Click Analyze above to score this resume version with AI."
+        />
+      )}
+
+      {!analysis && analysisQuery.isError && !analysisNotFound && (
+        <EmptyState
+          icon={Activity}
+          title="Couldn't load analysis"
+          description={analysisQuery.error.message}
         />
       )}
 
@@ -473,6 +485,19 @@ function PreviewLabel({ children }: PreviewLabelProps): ReactElement {
   );
 }
 
+function getSafeHttpUrl(value?: string): string | undefined {
+  if (!value) return undefined;
+
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:"
+      ? url.toString()
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function ParsedSectionsPreview({
   version,
 }: ParsedSectionsPreviewProps): ReactElement {
@@ -509,7 +534,12 @@ function ParsedSectionsPreview({
 
   return (
     <div className="space-y-4 text-sm">
-      {(basics.name || basics.title || basics.email) && (
+      {(basics.name ||
+        basics.title ||
+        basics.email ||
+        basics.phone ||
+        basics.location ||
+        links.length > 0) && (
         <div className="pb-4 border-b border-[var(--border)]">
           {basics.name && (
             <div className="font-display text-lg font-semibold tracking-tight text-[var(--ink)]">
@@ -525,9 +555,24 @@ function ParsedSectionsPreview({
             {basics.email && <span>{basics.email}</span>}
             {basics.phone && <span>{basics.phone}</span>}
             {basics.location && <span>{basics.location}</span>}
-            {links.map((link, index) => (
-              <span key={index}>{link.label}</span>
-            ))}
+            {links.map((link, index) => {
+              const href = getSafeHttpUrl(link.url);
+              const label = link.label || link.url;
+
+              return href ? (
+                <a
+                  key={index}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[var(--accent-strong)] hover:underline"
+                >
+                  {label}
+                </a>
+              ) : (
+                <span key={index}>{label}</span>
+              );
+            })}
           </div>
         </div>
       )}
@@ -562,6 +607,18 @@ function ParsedSectionsPreview({
                       {item.period}
                     </span>
                   )}
+                  {item.location && (
+                    <div className="text-xs text-[var(--ink-muted)]">
+                      {item.location}
+                    </div>
+                  )}
+                  {item.bullets && item.bullets.length > 0 && (
+                    <ul className="mt-1 list-disc pl-4 text-xs text-[var(--ink-muted)] space-y-0.5">
+                      {item.bullets.map((bullet, bulletIndex) => (
+                        <li key={bulletIndex}>{bullet}</li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               ))}
             </ul>
@@ -581,6 +638,16 @@ function ParsedSectionsPreview({
                       {" "}
                       · {item.school}
                     </span>
+                  )}
+                  {(item.period || item.location) && (
+                    <div className="text-xs text-[var(--ink-muted)]">
+                      {[item.period, item.location].filter(Boolean).join(" · ")}
+                    </div>
+                  )}
+                  {item.details && (
+                    <div className="text-xs text-[var(--ink-muted)]">
+                      {item.details}
+                    </div>
                   )}
                 </li>
               ))}
@@ -606,18 +673,43 @@ function ParsedSectionsPreview({
         <div>
           <PreviewLabel>Projects ({projects.length})</PreviewLabel>
           <ul className="space-y-1.5">
-            {projects.slice(0, 5).map((project, index) => (
-              <li key={index}>
-                <span className="text-[var(--ink)] font-medium">
-                  {project.name}
-                </span>
-                {project.tech && project.tech.length > 0 && (
-                  <span className="ml-2 text-[11px] text-[var(--accent-strong)]">
-                    {project.tech.join(" · ")}
-                  </span>
-                )}
-              </li>
-            ))}
+            {projects.slice(0, 5).map((project, index) => {
+              const techStack = project.tech ?? [];
+              const period = project.period || project.date;
+
+              return (
+                <li key={index}>
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                    <span className="text-[var(--ink)] font-medium">
+                      {project.name}
+                    </span>
+                    {period && (
+                      <span className="text-[11px] text-[var(--ink-muted)]">
+                        {period}
+                      </span>
+                    )}
+                  </div>
+                  {techStack.length > 0 && (
+                    <div className="mt-0.5 text-[11px] text-[var(--accent-strong)]">
+                      {techStack.join(" · ")}
+                    </div>
+                  )}
+                  {project.bullets && project.bullets.length > 0 ? (
+                    <ul className="mt-1 list-disc pl-4 text-xs text-[var(--ink-muted)] space-y-0.5">
+                      {project.bullets.map((bullet, bulletIndex) => (
+                        <li key={bulletIndex}>{bullet}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    project.description && (
+                      <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
+                        {project.description}
+                      </p>
+                    )
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </div>
       )}
@@ -633,6 +725,11 @@ function ParsedSectionsPreview({
                     {certification.name}
                   </span>
                   {certification.year && <span> · {certification.year}</span>}
+                  {certification.issuer && (
+                    <div className="text-[var(--ink-muted)]">
+                      {certification.issuer}
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>

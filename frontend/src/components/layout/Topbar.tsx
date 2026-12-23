@@ -13,7 +13,8 @@ interface TopbarProps {
 export function Topbar({ onOpenPalette }: TopbarProps): ReactElement {
   const { theme, toggle } = useTheme();
   const { user } = useAuth();
-  const firstName = (user && user.name ? user.name.split(" ")[0] : "") || "there";
+  const namePart = (user ? (user.name.split(" ")[0]) : (""));
+  const firstName = namePart || "there";
 
   const isMac =
     typeof navigator !== "undefined" &&
