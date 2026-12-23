@@ -39,21 +39,34 @@ export interface ParsedExperience {
   role: string;
   company?: string;
   period?: string;
+  location?: string;
+  bullets?: string[];
 }
 
 export interface ParsedEducation {
   degree: string;
   school?: string;
+  period?: string;
+  location?: string;
+  details?: string;
 }
 
 export interface ParsedProject {
   name: string;
   tech?: string[];
+  period?: string;
+  date?: string;
+  bullets?: string[];
+  description?: string;
+  link?: string;
+  url?: string;
+  links?: ParsedLink[];
 }
 
 export interface ParsedCertification {
   name: string;
   year?: string;
+  issuer?: string;
 }
 
 export interface ParsedSections {
@@ -121,6 +134,7 @@ export interface Analysis {
   keywordsPresent?: string[];
   keywordsMissing?: string[];
   bulletRewrites?: BulletRewrite[];
+  targetRole?: string;
 }
 
 export interface DiffChange {
@@ -198,20 +212,16 @@ export const resumeApi = {
       .get<ResumeVersionResponse>(`/resumes/${id}/versions/${versionId}`)
       .then((r) => r.data),
 
-  // No fake analysis data until the analysis phase is implemented.
   analysisForVersion: (
     id: string,
     versionId: string
-  ): Promise<AnalysisResponse> => {
-    void id;
-    void versionId;
-    return Promise.reject(new Error("No analysis yet for this version"));
-  },
+  ): Promise<AnalysisResponse> =>
+    apiClient
+      .get<AnalysisResponse>(`/resumes/${id}/versions/${versionId}/analysis`)
+      .then((r) => r.data),
 
-  analyses: (id: string): Promise<AnalysesResponse> => {
-    void id;
-    return Promise.resolve({ analyses: [] });
-  },
+  analyses: (id: string): Promise<AnalysesResponse> =>
+    apiClient.get<AnalysesResponse>(`/resumes/${id}/analyses`).then((r) => r.data),
 
   upload: (file: File, title: string): Promise<UploadResponse> => {
     const formData = new FormData();
@@ -226,11 +236,10 @@ export const resumeApi = {
       .then((r) => r.data);
   },
 
-  // AI analysis and rewrites arrive in a later phase.
   analyze: (id: string, data: AnalyzePayload): Promise<AnalysisResponse> => {
-    void id;
-    void data;
-    return Promise.reject(new Error("AI analysis is not available yet"));
+    return apiClient
+      .post<AnalysisResponse>(`/resumes/${id}/analyze`, data)
+      .then((r) => r.data);
   },
 
   rewrite: (id: string, data: RewritePayload): Promise<RewriteResponse> => {

@@ -8,8 +8,14 @@ import {
   updateResume,
   uploadResume,
 } from "../services/resume.service";
+import {
+  analyzeResumeVersion,
+  getAnalysisForVersion,
+  listResumeAnalyses,
+} from "../services/analysis.service";
 import ApiError from "../utils/ApiError";
 import asyncHandler from "../utils/asyncHandler";
+import type { AnalyzeResumeInput } from "../validators/analysis";
 import type { UpdateResumeInput } from "../validators/resume";
 
 export const upload = asyncHandler(
@@ -64,6 +70,51 @@ export const getVersion = asyncHandler(
       String(req.params.versionId)
     );
     res.json({ version });
+  }
+);
+
+export const analyze = asyncHandler(
+  async (req: Request, res: Response): Promise<void> => {
+    if (!req.user) {
+      throw ApiError.unauthorized("Authentication required");
+    }
+
+    const input = req.body as AnalyzeResumeInput;
+    const analysis = await analyzeResumeVersion(
+      req.user.id,
+      String(req.params.id),
+      input
+    );
+    res.json({ analysis });
+  }
+);
+
+export const getVersionAnalysis = asyncHandler(
+  async (req: Request, res: Response): Promise<void> => {
+    if (!req.user) {
+      throw ApiError.unauthorized("Authentication required");
+    }
+
+    const analysis = await getAnalysisForVersion(
+      req.user.id,
+      String(req.params.id),
+      String(req.params.versionId)
+    );
+    res.json({ analysis });
+  }
+);
+
+export const listAnalyses = asyncHandler(
+  async (req: Request, res: Response): Promise<void> => {
+    if (!req.user) {
+      throw ApiError.unauthorized("Authentication required");
+    }
+
+    const analyses = await listResumeAnalyses(
+      req.user.id,
+      String(req.params.id)
+    );
+    res.json({ analyses });
   }
 );
 

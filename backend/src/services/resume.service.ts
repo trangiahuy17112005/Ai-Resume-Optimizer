@@ -7,7 +7,10 @@ import env from "../config/env";
 import { Resume, type ResumeFileType } from "../models/Resume";
 import { ResumeVersion } from "../models/ResumeVersion";
 import ApiError from "../utils/ApiError";
-import { extractTextFromBuffer } from "./resumeParser.service";
+import {
+  extractTextFromBuffer,
+  parseResumeText,
+} from "./resumeParser.service";
 
 export interface UploadedResumeFile {
   originalname: string;
@@ -185,6 +188,7 @@ export async function uploadResume(
 
   const fileType = detectFileType(file);
   const content = await extractTextFromBuffer(file.buffer, fileType);
+  const parsedSections = await parseResumeText(content);
   const originalBase = path.basename(file.originalname, path.extname(file.originalname));
   const title =
     typeof rawTitle === "string" && rawTitle.trim().length > 0
@@ -210,7 +214,11 @@ export async function uploadResume(
       fileType,
       filePath: relativePath,
       content,
-      skills: [],
+      skills: Array.isArray(parsedSections.skills)
+        ? parsedSections.skills.filter(
+            (skill): skill is string => typeof skill === "string"
+          )
+        : [],
       status: "draft",
     });
     resumeId = resume._id;
@@ -222,6 +230,7 @@ export async function uploadResume(
       title: "Upload",
       sourceType: "upload",
       content,
+      parsedSections,
     });
     versionId = version._id;
 

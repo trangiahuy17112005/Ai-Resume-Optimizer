@@ -2,10 +2,10 @@ import express from "express";
 
 import * as resumeController from "../controllers/resume.controller";
 import { requireAuth } from "../middleware/auth";
-import { uploadLimiter } from "../middleware/rateLimit";
+import { analyzeLimiter, uploadLimiter } from "../middleware/rateLimit";
 import { uploadResumeFile } from "../middleware/upload";
 import { validateBody } from "../middleware/validate";
-import { updateResumeSchema } from "../validators/resume";
+import { analyzeResumeSchema, updateResumeSchema } from "../validators/resume";
 
 const router = express.Router();
 
@@ -18,6 +18,17 @@ router.post(
   resumeController.upload
 );
 router.get("/", resumeController.list);
+router.post(
+  "/:id/analyze",
+  analyzeLimiter,
+  validateBody(analyzeResumeSchema),
+  resumeController.analyze
+);
+router.get("/:id/analyses", resumeController.listAnalyses);
+router.get(
+  "/:id/versions/:versionId/analysis",
+  resumeController.getVersionAnalysis
+);
 router.get("/:id", resumeController.get);
 router.get("/:id/versions/:versionId", resumeController.getVersion);
 router.patch(

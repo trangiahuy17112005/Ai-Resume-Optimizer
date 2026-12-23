@@ -2,10 +2,20 @@ import mammoth from "mammoth";
 import { PDFParse } from "pdf-parse";
 
 import type { ResumeFileType } from "../models/Resume";
+import { buildPrompt } from "../prompts/resumeParsing.prompt";
 import ApiError from "../utils/ApiError";
+import { generateJson } from "./ai.client";
+import { parsedResumeSectionsSchema } from "../validators/resumeParsing";
+
+function normalizeSpacedHeadings(text: string): string {
+  return text.replace(
+    /\b(?:[A-Z]\s+){2,}[A-Z]\b/g,
+    (match) => match.replace(/\s+/g, "")
+  );
+}
 
 function normalizeText(value: string): string {
-  return value
+  return normalizeSpacedHeadings(value)
     .replace(/--\s*\d+\s*of\s*\d+\s*--/gi, "")
     .replace(/\r\n/g, "\n")
     .replace(/[ \t]+\n/g, "\n")
@@ -58,4 +68,27 @@ export async function extractTextFromBuffer(
   }
 
   return clean;
+}
+
+export async function parseResumeText(
+  rawText: string
+): Promise<Record<string, unknown>> {
+  const response = await generateJson(buildPrompt(rawText));
+  const parsed = parsedResumeSectionsSchema.safeParse(response);
+
+  if (!parsed.success) {
+    console.error(
+      "[Resume parser] Gemini response failed schema validation",
+      parsed.error.issues.map(({ path, message }) => ({
+        path: path.join("."),
+        message,
+      }))
+    );
+    throw new ApiError(
+      502,
+      "The AI could not structure this resume. Please try uploading it again."
+    );
+  }
+
+  return parsed.data;
 }
