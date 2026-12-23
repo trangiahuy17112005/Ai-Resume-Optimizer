@@ -38,7 +38,7 @@ export default function Resumes(): ReactElement {
               <div>
                 <CardTitle className="text-base">Upload a resume</CardTitle>
                 <CardDescription className="mt-1">
-                  PDF only. We extract the text and create version V1.
+                  PDF or DOCX. We extract the text and create version V1.
                 </CardDescription>
               </div>
             </CardHeader>
@@ -59,7 +59,7 @@ export default function Resumes(): ReactElement {
             <EmptyState
               icon={FileText}
               title="No resumes yet"
-              description="Drop your first PDF on the left to get started — we'll parse it, score it, and suggest stronger bullets."
+              description="Drop your first PDF or DOCX on the left to get started — we'll parse it, score it, and suggest stronger bullets."
             />
           ) : null}
 

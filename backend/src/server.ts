@@ -10,6 +10,7 @@ import { notFound, errorHandler } from "./middleware/errorHandler";
 import { verifyOrigin } from "./middleware/originGuard";
 import authRouter from "./routes/auth";
 import healthRouter from "./routes/health";
+import resumesRouter from "./routes/resumes";
 
 const app = express();
 
@@ -29,6 +30,7 @@ if (!env.isProd) app.use(morgan("dev"));
 
 app.use("/api/health", healthRouter);
 app.use("/api/auth", authRouter);
+app.use("/api/resumes", resumesRouter);
 
 app.use(notFound);
 app.use(errorHandler);

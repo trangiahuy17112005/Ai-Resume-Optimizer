@@ -35,14 +35,19 @@ export function UploadDropzone({
 
   const { getRootProps, getInputProps, isDragActive, isDragReject } = useDropzone(
     {
-      accept: { "application/pdf": [".pdf"] },
+      accept: {
+        "application/pdf": [".pdf"],
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [
+          ".docx",
+        ],
+      },
       maxFiles: 1,
       maxSize: MAX_BYTES,
       multiple: false,
       onDropAccepted: (files: File[]): void => {
         setErr("");
         setFile(files[0]);
-        if (!title) setTitle(files[0].name.replace(/\.pdf$/i, ""));
+        if (!title) setTitle(files[0].name.replace(/\.(pdf|docx)$/i, ""));
       },
       onDropRejected: (rejections: FileRejection[]): void => {
         const rejection = (rejections.length > 0 ? (rejections[0]) : (null));
@@ -106,10 +111,10 @@ export function UploadDropzone({
                 (compact ? ("text-sm") : ("text-base"))
               )}
             >
-              {(isDragActive ? ("Drop it here") : ("Drop your resume PDF"))}
+              {(isDragActive ? ("Drop it here") : ("Drop your resume PDF or DOCX"))}
             </div>
             <div className="text-xs text-[var(--ink-muted)] mt-1">
-              or click to browse · max 5 MB · PDF only
+              or click to browse · max 5 MB · PDF or DOCX only
             </div>
           </div>
         </div>

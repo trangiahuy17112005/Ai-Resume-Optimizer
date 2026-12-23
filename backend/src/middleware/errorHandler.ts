@@ -44,6 +44,12 @@ export function errorHandler(
     status = 400;
     message = "Validation failed";
     details = err.issues;
+  } else if (err.name === "MulterError") {
+    status = 400;
+    message =
+      err.code === "LIMIT_FILE_SIZE"
+        ? `File is too large (max ${env.maxUploadMb} MB)`
+        : "File upload failed";
   }
 
   if (status >= 500) {
