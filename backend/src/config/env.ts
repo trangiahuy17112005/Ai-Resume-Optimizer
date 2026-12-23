@@ -11,8 +11,11 @@ interface AppConfig {
   jwtExpiresIn: string;
   cookieName: string;
   clientOrigins: string[];
+  uploadDir: string;
+  maxUploadMb: number;
   geminiApiKey: string;
   geminiModel: string;
+  trustProxy: number | false | string;
   isProd: boolean;
 }
 
@@ -27,6 +30,31 @@ function getEnv(name: string): string {
   return value;
 }
 
+// Parse TRUST_PROXY into an Express trust proxy setting; disabled by default.
+function parseTrustProxy(raw: string | undefined): number | false | string {
+  if (!raw) {
+    return false;
+  }
+
+  const value = raw.trim();
+
+  if (value.length === 0 || value.toLowerCase() === "false") {
+    return false;
+  }
+
+  if (value.toLowerCase() === "true") {
+    return 1;
+  }
+
+  const hops = Number(value);
+
+  if (Number.isInteger(hops) && hops >= 0) {
+    return hops;
+  }
+
+  return value;
+}
+
 const required: string[] = ["MONGO_URI", "JWT_SECRET"];
 const missing: string[] = required.filter((key) => !process.env[key]);
 
@@ -34,6 +62,13 @@ if (missing.length > 0) {
   console.error(`Missing required env vars: ${missing.join(", ")}`);
   process.exit(1);
 }
+
+const maxUploadMb = Number(process.env.MAX_UPLOAD_MB) || 5;
+const uploadDir = path.resolve(
+  __dirname,
+  "../..",
+  process.env.UPLOAD_DIR || "uploads/resumes"
+);
 
 const env: AppConfig = {
   nodeEnv: process.env.NODE_ENV || "development",
@@ -46,8 +81,11 @@ const env: AppConfig = {
     .split(",")
     .map((origin) => origin.trim())
     .filter((origin) => origin.length > 0),
+  uploadDir,
+  maxUploadMb,
   geminiApiKey: process.env.GEMINI_API_KEY || "",
   geminiModel: process.env.GEMINI_MODEL || "gemini-2.5-flash",
+  trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
   isProd: process.env.NODE_ENV === "production",
 };
 
