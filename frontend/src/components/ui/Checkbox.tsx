@@ -6,6 +6,7 @@ import { cn } from "../../lib/utils";
 interface CheckboxProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
+  disabled?: boolean;
   className?: string;
   label?: ReactNode;
 }
@@ -13,6 +14,7 @@ interface CheckboxProps {
 export function Checkbox({
   checked,
   onChange,
+  disabled = false,
   className,
   label,
 }: CheckboxProps): ReactElement {
@@ -21,9 +23,13 @@ export function Checkbox({
       type="button"
       role="checkbox"
       aria-checked={checked}
-      onClick={() => onChange(!checked)}
+      disabled={disabled}
+      onClick={() => {
+        if (!disabled) onChange(!checked);
+      }}
       className={cn(
         "inline-flex items-center gap-2 select-none focus-visible:outline-none",
+        disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer",
         className
       )}
     >

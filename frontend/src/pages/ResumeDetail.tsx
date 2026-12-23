@@ -93,6 +93,12 @@ export default function ResumeDetail(): ReactElement {
       versions.find((version) => version.id === activeVersionId),
     [versions, activeVersionId]
   );
+  const isLatestVersion = Boolean(
+    activeVersion &&
+      resume &&
+      resume.currentVersionId &&
+      activeVersion.id === resume.currentVersionId
+  );
 
   const analysisQuery = useAnalysisForVersion(
     id,
@@ -155,6 +161,11 @@ export default function ResumeDetail(): ReactElement {
     }
   }
 
+  function handleSelectVersion(versionId: string): void {
+    setSelectedVersionId(versionId);
+    applyRewrites.reset();
+  }
+
   async function runAnalyze(): Promise<void> {
     if (!activeVersionId) return;
     try {
@@ -168,15 +179,17 @@ export default function ResumeDetail(): ReactElement {
   }
 
   async function runApplyRewrites(rewriteIds: string[]): Promise<void> {
-    if (!analysis) return;
+    if (!analysis || !activeVersionId) return;
     try {
       const res = await applyRewrites.mutateAsync({
+        versionId: activeVersionId,
         analysisId: analysis.id,
         rewriteIds: rewriteIds.length ? rewriteIds : undefined,
       });
       if (res && res.version) {
         const newVersionId = res.version.id;
         setSelectedVersionId(newVersionId);
+        applyRewrites.reset();
         setTab("score");
         // Auto-analyze the new version with the same target role so the user
         // immediately sees whether their rewrites moved the score.
@@ -324,7 +337,7 @@ export default function ResumeDetail(): ReactElement {
             <VersionSwitcher
               versions={versions}
               activeId={activeVersionId ? activeVersionId : undefined}
-              onChange={setSelectedVersionId}
+              onChange={handleSelectVersion}
             />
           </div>
           <div className="flex items-center gap-3 flex-1 min-w-[280px] max-w-[520px]">
@@ -438,11 +451,18 @@ export default function ResumeDetail(): ReactElement {
               </TabsContent>
               <TabsContent value="rewrites">
                 <BulletRewrites
+                  key={`${activeVersionId ? activeVersionId : "none"}-${analysis.id}`}
                   rewrites={
                     analysis.bulletRewrites ? analysis.bulletRewrites : []
                   }
                   onApply={runApplyRewrites}
                   isApplying={applyRewrites.isPending}
+                  canApply={isLatestVersion}
+                  disabledReason={
+                    isLatestVersion
+                      ? undefined
+                      : "Switch to the latest version to apply rewrites."
+                  }
                   error={
                     applyRewrites.error
                       ? applyRewrites.error.message

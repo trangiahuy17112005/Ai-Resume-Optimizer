@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import type { ReactElement } from "react";
-import { ArrowRight, Loader2, Sparkles, Wand2, Info } from "lucide-react";
+import { ArrowRight, Loader2, Wand2, Info } from "lucide-react";
 
 import {
   Card,
@@ -29,6 +29,8 @@ interface BulletRewritesProps {
   rewrites: RewriteItem[];
   onApply?: (ids: string[]) => void;
   isApplying?: boolean;
+  canApply?: boolean;
+  disabledReason?: string;
   error?: string;
 }
 
@@ -57,7 +59,9 @@ function GradientNumber({
 export function BulletRewrites({
   rewrites,
   onApply,
-  isApplying,
+  isApplying = false,
+  canApply = true,
+  disabledReason,
   error,
 }: BulletRewritesProps): ReactElement {
   const ids = useMemo(
@@ -68,8 +72,10 @@ export function BulletRewrites({
 
   const allSelected = selected.size === ids.length && ids.length > 0;
   const someSelected = selected.size > 0;
+  const isDisabled = !canApply || isApplying;
 
   function toggle(id: string): void {
+    if (isDisabled) return;
     setSelected((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
@@ -79,14 +85,17 @@ export function BulletRewrites({
   }
 
   function toggleAll(): void {
-    setSelected((allSelected ? (new Set()) : (new Set(ids))));
+    if (isDisabled) return;
+    setSelected(allSelected ? new Set() : new Set(ids));
   }
 
   function applySelected(): void {
+    if (isDisabled) return;
     if (onApply) onApply(Array.from(selected));
   }
 
   function applyAll(): void {
+    if (isDisabled) return;
     if (onApply) onApply([]);
   }
 
@@ -180,41 +189,52 @@ export function BulletRewrites({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
-            <Button variant="outline" size="sm" onClick={toggleAll}>
-              {(allSelected ? ("Clear all") : ("Select all"))}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={applySelected}
-              disabled={!someSelected || isApplying}
-            >
-              {(isApplying ? ((
-                <Loader2 size={13} className="animate-spin" />
-              )) : ((
-                <Sparkles size={13} />
-              )))}
-              Apply selected
-            </Button>
-            <div
-              className="rounded-full p-[1.5px]"
-              style={{
-                background:
-                  "linear-gradient(135deg, #B6CFC0 0%, var(--accent) 45%, var(--accent-strong) 100%)",
-              }}
-            >
+          <div className="flex flex-col items-end gap-1.5">
+            <div className="flex items-center gap-2 flex-wrap">
               <Button
-                variant="accent"
+                variant="outline"
                 size="sm"
-                onClick={applyAll}
-                disabled={isApplying}
-                className="!rounded-full"
+                onClick={toggleAll}
+                disabled={isDisabled}
               >
-                <Wand2 size={13} />
-                Apply all → new version
+                {allSelected ? "Clear all" : "Select all"}
               </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={applySelected}
+                disabled={!someSelected || isDisabled}
+              >
+                {isApplying && <Loader2 size={13} className="animate-spin" />}
+                Apply selected
+              </Button>
+              <div
+                className={cn(
+                  "rounded-full p-[1.5px]",
+                  isDisabled ? "opacity-60" : ""
+                )}
+                style={{
+                  background:
+                    "linear-gradient(135deg, #B6CFC0 0%, var(--accent) 45%, var(--accent-strong) 100%)",
+                }}
+              >
+                <Button
+                  variant="accent"
+                  size="sm"
+                  onClick={applyAll}
+                  disabled={isDisabled}
+                  className="!rounded-full"
+                >
+                  <Wand2 size={13} />
+                  Apply all → new version
+                </Button>
+              </div>
             </div>
+            {!canApply && disabledReason && (
+              <p className="text-[11px] text-[var(--ink-muted)]">
+                {disabledReason}
+              </p>
+            )}
           </div>
         </div>
       </div>
@@ -244,17 +264,25 @@ export function BulletRewrites({
                     </span>
                   )}
                 </div>
-                <label className="flex items-center gap-2 cursor-pointer select-none">
+                <label
+                  className={cn(
+                    "flex items-center gap-2 select-none",
+                    isDisabled ? "cursor-not-allowed opacity-70" : "cursor-pointer"
+                  )}
+                >
                   <span
                     className={cn(
                       "text-[11px] font-medium transition-colors",
-                      (isSelected ? ("text-[var(--accent-strong)]") : ("text-[var(--ink-muted)]"))
+                      isSelected
+                        ? "text-[var(--accent-strong)]"
+                        : "text-[var(--ink-muted)]"
                     )}
                   >
-                    {(isSelected ? ("Will apply") : ("Skip"))}
+                    {isSelected ? "Will apply" : "Skip"}
                   </span>
                   <Checkbox
                     checked={isSelected}
+                    disabled={isDisabled}
                     onChange={() => toggle(rewrite.id)}
                   />
                 </label>
@@ -295,11 +323,7 @@ export function BulletRewrites({
                   }}
                 >
                   <div className="flex items-center gap-1.5 mb-1.5">
-                    <Sparkles
-                      size={10}
-                      strokeWidth={2.5}
-                      className="text-[var(--accent-strong)]"
-                    />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-strong)]" />
                     <div className="text-[10px] uppercase tracking-wider font-semibold text-[var(--accent-strong)]">
                       Rewritten
                     </div>

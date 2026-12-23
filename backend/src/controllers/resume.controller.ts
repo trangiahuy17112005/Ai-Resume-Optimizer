@@ -13,9 +13,11 @@ import {
   getAnalysisForVersion,
   listResumeAnalyses,
 } from "../services/analysis.service";
+import { applyResumeRewrites } from "../services/rewrite.service";
 import ApiError from "../utils/ApiError";
 import asyncHandler from "../utils/asyncHandler";
 import type { AnalyzeResumeInput } from "../validators/analysis";
+import type { RewriteResumeInput } from "../validators/rewrite";
 import {
   listResumesQuerySchema,
   type UpdateResumeInput,
@@ -130,6 +132,22 @@ export const listAnalyses = asyncHandler(
       String(req.params.id)
     );
     res.json({ analyses });
+  }
+);
+
+export const rewrite = asyncHandler(
+  async (req: Request, res: Response): Promise<void> => {
+    if (!req.user) {
+      throw ApiError.unauthorized("Authentication required");
+    }
+
+    const input = req.body as RewriteResumeInput;
+    const result = await applyResumeRewrites(
+      req.user.id,
+      String(req.params.id),
+      input
+    );
+    res.json(result);
   }
 );
 

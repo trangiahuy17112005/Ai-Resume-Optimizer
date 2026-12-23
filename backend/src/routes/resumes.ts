@@ -5,7 +5,11 @@ import { requireAuth } from "../middleware/auth";
 import { analyzeLimiter, uploadLimiter } from "../middleware/rateLimit";
 import { uploadResumeFile } from "../middleware/upload";
 import { validateBody } from "../middleware/validate";
-import { analyzeResumeSchema, updateResumeSchema } from "../validators/resume";
+import {
+  analyzeResumeSchema,
+  rewriteResumeSchema,
+  updateResumeSchema,
+} from "../validators/resume";
 
 const router = express.Router();
 
@@ -23,6 +27,11 @@ router.post(
   analyzeLimiter,
   validateBody(analyzeResumeSchema),
   resumeController.analyze
+);
+router.post(
+  "/:id/rewrite",
+  validateBody(rewriteResumeSchema),
+  resumeController.rewrite
 );
 router.get("/:id/analyses", resumeController.listAnalyses);
 router.get(

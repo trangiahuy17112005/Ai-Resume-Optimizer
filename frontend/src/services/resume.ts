@@ -261,9 +261,9 @@ export const resumeApi = {
   },
 
   rewrite: (id: string, data: RewritePayload): Promise<RewriteResponse> => {
-    void id;
-    void data;
-    return Promise.reject(new Error("AI rewrite is not available yet"));
+    return apiClient
+      .post<RewriteResponse>(`/resumes/${id}/rewrite`, data)
+      .then((r) => r.data);
   },
 
   // diff: (id, from, to, mode) =>

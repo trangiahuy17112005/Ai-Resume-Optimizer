@@ -115,6 +115,35 @@ async function findOwnedVersion(
   return version;
 }
 
+function normalizeForComparison(text: string): string {
+  return text.replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+function filterBulletRewrites(
+  rewrites: SerializedAnalysis["bulletRewrites"]
+): SerializedAnalysis["bulletRewrites"] {
+  return rewrites.filter((item) => {
+    const original = item.original.trim();
+    const rewritten = item.rewritten.trim();
+    if (!rewritten) return false;
+
+    const addedBrackets =
+      (/[[\]]/.test(rewritten) && !/[[\]]/.test(original)) ||
+      /\[[^\]]*\b(add|insert|metric|verified|placeholder)\b[^\]]*\]/i.test(
+        rewritten
+      );
+    if (addedBrackets) return false;
+
+    if (
+      normalizeForComparison(original) === normalizeForComparison(rewritten)
+    ) {
+      return false;
+    }
+
+    return true;
+  });
+}
+
 export async function analyzeResumeVersion(
   userId: string,
   resumeId: string,
@@ -158,11 +187,14 @@ export async function analyzeResumeVersion(
     );
   }
 
+  const filteredRewrites = filterBulletRewrites(parsed.data.bulletRewrites);
+
   const analysis = await ResumeAnalysis.create({
     userId,
     resumeId: resume._id,
     versionId: version._id,
     ...parsed.data,
+    bulletRewrites: filteredRewrites,
     model: env.geminiModel,
     ...(targetRole ? { targetRole } : {}),
   });
