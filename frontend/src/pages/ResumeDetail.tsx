@@ -304,7 +304,7 @@ export default function ResumeDetail(): ReactElement {
               <ArrowLeft size={14} /> All resumes
             </Button>
             <Button
-              variant="outline"
+              variant="accent"
               onClick={() => nav(`/resumes/${id}/export`)}
             >
               <Download size={14} /> Export PDF

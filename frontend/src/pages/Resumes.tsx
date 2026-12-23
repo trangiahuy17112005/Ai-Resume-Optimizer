@@ -1,6 +1,7 @@
+import { useState } from "react";
 import type { ReactElement } from "react";
 import { useNavigate } from "react-router-dom";
-import { FileText } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileText } from "lucide-react";
 
 import { PageHeader } from "../components/layout/PageHeader";
 import {
@@ -18,7 +19,10 @@ import type { Resume } from "../services/resume";
 
 export default function Resumes(): ReactElement {
   const nav = useNavigate();
-  const { data: resumes, isLoading } = useResumesList();
+  const [page, setPage] = useState(1);
+  const { data: resumePage, isLoading } = useResumesList(page, 6);
+  const resumes = resumePage?.resumes;
+  const pagination = resumePage?.pagination;
 
   function handleUploaded(resume: Resume): void {
     nav(`/resumes/${resume.id}`);
@@ -65,9 +69,64 @@ export default function Resumes(): ReactElement {
 
           {!isLoading && resumes
             ? resumes.map((resume) => (
-                <ResumeRow key={resume.id} resume={resume} />
+                <ResumeRow
+                  key={resume.id}
+                  resume={resume}
+                  onDeleted={() => {
+                    if (resumes.length === 1 && page > 1) {
+                      setPage((currentPage) => currentPage - 1);
+                    }
+                  }}
+                />
               ))
             : null}
+
+          {!isLoading && pagination && pagination.totalPages > 1 && (
+            <nav
+              aria-label="Resume list pagination"
+              className="flex flex-wrap items-center justify-center gap-2 pt-3"
+            >
+              <button
+                type="button"
+                aria-label="Previous page"
+                disabled={page <= 1}
+                onClick={() => setPage((currentPage) => currentPage - 1)}
+                className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 transition-colors hover:bg-slate-50 disabled:pointer-events-none disabled:opacity-40 dark:border-slate-700 dark:bg-white dark:text-slate-700 dark:hover:bg-slate-100"
+              >
+                <ChevronLeft size={16} />
+                <span>Previous</span>
+              </button>
+              {Array.from(
+                { length: pagination.totalPages },
+                (_, index) => index + 1
+              ).map((pageNumber) => (
+                <button
+                  key={pageNumber}
+                  type="button"
+                  aria-label={`Page ${pageNumber}`}
+                  aria-current={pageNumber === page ? "page" : undefined}
+                  onClick={() => setPage(pageNumber)}
+                  className={`h-9 min-w-9 rounded-lg border px-3 text-sm font-medium transition-colors ${
+                    pageNumber === page
+                      ? "border-[var(--accent)] bg-[var(--accent)] text-white shadow-sm"
+                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-white dark:text-slate-700 dark:hover:bg-slate-100"
+                  }`}
+                >
+                  {pageNumber}
+                </button>
+              ))}
+              <button
+                type="button"
+                aria-label="Next page"
+                disabled={page >= pagination.totalPages}
+                onClick={() => setPage((currentPage) => currentPage + 1)}
+                className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 transition-colors hover:bg-slate-50 disabled:pointer-events-none disabled:opacity-40 dark:border-slate-700 dark:bg-white dark:text-slate-700 dark:hover:bg-slate-100"
+              >
+                <span>Next</span>
+                <ChevronRight size={16} />
+              </button>
+            </nav>
+          )}
         </div>
       </div>
     </div>

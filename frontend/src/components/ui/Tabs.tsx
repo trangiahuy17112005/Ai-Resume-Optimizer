@@ -80,7 +80,7 @@ export function TabsTrigger({
       className={cn(
         "relative px-3.5 h-8 text-xs font-medium rounded-full transition-colors",
         active
-          ? "text-[var(--bg)]"
+          ? "text-white"
           : "text-[var(--ink-muted)] hover:text-[var(--ink)]",
         className
       )}
@@ -88,7 +88,7 @@ export function TabsTrigger({
       {active && (
         <motion.span
           layoutId="tab-active"
-          className="absolute inset-0 rounded-full bg-[var(--ink)]"
+          className="absolute inset-0 rounded-full bg-blue-600"
           transition={{ type: "spring", duration: 0.4, bounce: 0.18 }}
         />
       )}

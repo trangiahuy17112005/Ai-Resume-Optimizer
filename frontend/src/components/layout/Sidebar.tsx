@@ -61,8 +61,8 @@ function NavItem({ to, icon: Icon, label }: NavItemProps): ReactElement {
           className={cn(
             ROW_BASE,
             isActive
-              ? "bg-[var(--ink)] text-[var(--bg)] shadow-card"
-              : "text-[var(--ink-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--ink)]"
+              ? "bg-blue-600 text-white shadow-card"
+              : "text-[var(--ink-muted)] hover:bg-[var(--surface-2)]"
           )}
         >
           <span className="h-11 w-11 flex items-center justify-center shrink-0">
@@ -86,8 +86,8 @@ function ActionRow({
       className={cn(
         ROW_BASE,
         isActive
-          ? "bg-[var(--ink)] text-[var(--bg)] shadow-card"
-          : "text-[var(--ink-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--ink)]"
+          ? "bg-blue-600 text-white shadow-card"
+          : "text-[var(--ink-muted)] hover:bg-[var(--surface-2)]"
       )}
     >
       <span className="h-11 w-11 flex items-center justify-center shrink-0">

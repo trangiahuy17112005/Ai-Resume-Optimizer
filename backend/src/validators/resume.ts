@@ -2,6 +2,13 @@ import { z } from "zod";
 
 export { analyzeResumeSchema } from "./analysis";
 
+export const listResumesQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(6),
+});
+
+export type ListResumesQuery = z.infer<typeof listResumesQuerySchema>;
+
 export const updateResumeSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(120, "Title is too long"),
 });

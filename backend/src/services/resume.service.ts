@@ -253,27 +253,63 @@ export async function uploadResume(
   }
 }
 
-// List the current user's resumes ordered by most recently updated.
-export async function listResumes(userId: string): Promise<SerializedResume[]> {
-  const resumes = await Resume.find({ userId }).sort({ updatedAt: -1 }).lean();
-
-  if (resumes.length === 0) {
-    return [];
-  }
-
-  const counts = await ResumeVersion.aggregate<{ _id: mongoose.Types.ObjectId; count: number }>([
-    { $match: { userId: new mongoose.Types.ObjectId(userId) } },
-    { $group: { _id: "$resumeId", count: { $sum: 1 } } },
+// List one page of the current user's resumes, ordered by most recently updated.
+export async function listResumes(
+  userId: string,
+  page = 1,
+  limit = 6
+): Promise<{
+  resumes: SerializedResume[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}> {
+  const filter = { userId };
+  const skip = (page - 1) * limit;
+  const [documents, total] = await Promise.all([
+    Resume.find(filter)
+      .sort({ updatedAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    Resume.countDocuments(filter),
   ]);
+  const pageResumeIds = documents.map((resume) => resume._id);
+  const counts =
+    pageResumeIds.length > 0
+      ? await ResumeVersion.aggregate<{
+          _id: mongoose.Types.ObjectId;
+          count: number;
+        }>([
+          {
+            $match: {
+              userId: new mongoose.Types.ObjectId(userId),
+              resumeId: { $in: pageResumeIds },
+            },
+          },
+          { $group: { _id: "$resumeId", count: { $sum: 1 } } },
+        ])
+      : [];
   const countMap: { [key: string]: number } = {};
 
   for (const item of counts) {
     countMap[item._id.toString()] = item.count;
   }
 
-  return resumes.map((resume) =>
-    serializeResume(resume, countMap[resume._id.toString()] || 0)
-  );
+  return {
+    resumes: documents.map((resume) =>
+      serializeResume(resume, countMap[resume._id.toString()] || 0)
+    ),
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
+  };
 }
 
 // Return one owned resume with its versions.

@@ -83,7 +83,7 @@ export function FeaturesSection(): ReactElement {
   return (
     <section
       id="features"
-      className="relative px-3 sm:px-6 mt-18 sm:mt-36"
+      className="relative scroll-mt-24 px-3 sm:px-6 mt-18 sm:mt-36"
       style={{ maxWidth: 1240, marginLeft: "auto", marginRight: "auto" }}
     >
       {/* Atmospheric sage glow behind the section header */}
