@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 
 import { Card } from "../ui/Card";
-import { Badge } from "../ui/Badge";
 import { Input } from "../ui/Input";
 import { Button } from "../ui/Button";
 import { relativeTime } from "../../lib/utils";
@@ -38,6 +37,18 @@ interface ResumeRowProps {
   onDeleted?: () => void;
 }
 
+function latestAtsScore(resume: ResumeRowData): number | null {
+  if (resume.latestAnalysis) {
+    return resume.latestAnalysis.atsScore;
+  }
+
+  if (resume.status === "ready") {
+    return resume.score;
+  }
+
+  return null;
+}
+
 export function ResumeRow({
   resume,
   onDeleted,
@@ -46,6 +57,7 @@ export function ResumeRow({
   const del = useDeleteResume();
   const update = useUpdateResume(resume.id);
   const versionCount = resume.latestVersionNumber || 1;
+  const atsScore = latestAtsScore(resume);
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState<boolean>(false);
   const [titleDraft, setTitleDraft] = useState<string>(resume.title);
@@ -204,10 +216,31 @@ export function ResumeRow({
         </div>
       </div>
 
-      <Badge tone="neutral" className="gap-1">
-        <Layers size={11} />
-        {versionCount} version{(versionCount > 1 ? ("s") : (""))}
-      </Badge>
+      <div className="flex items-center justify-end gap-3 shrink-0">
+        {atsScore != null ? (
+          <span
+            className="inline-flex min-w-[64px] items-baseline justify-end gap-0.5 whitespace-nowrap"
+            title="Latest ATS score"
+          >
+            <span className="tabular-nums text-sm font-semibold text-emerald-600 [[data-theme=dark]_&]:text-emerald-400">
+              {atsScore}
+            </span>
+            <span className="text-xs font-normal text-slate-400">/100</span>
+          </span>
+        ) : (
+          <span
+            className="inline-flex min-w-[64px] justify-end whitespace-nowrap text-xs text-slate-400"
+            title="Not analyzed yet"
+          >
+            No score
+          </span>
+        )}
+
+        <span className="inline-flex min-w-[86px] items-center justify-end gap-1 whitespace-nowrap text-[11px] font-medium text-[var(--ink-muted)]">
+          <Layers size={11} className="opacity-70" />
+          {versionCount} version{(versionCount > 1 ? ("s") : (""))}
+        </span>
+      </div>
 
       {!isEditing && (
         <button
