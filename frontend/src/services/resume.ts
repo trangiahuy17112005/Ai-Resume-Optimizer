@@ -1,24 +1,26 @@
-// Resume CRUD/upload uses the real backend; diff/create stay mocked until their
-// phases are implemented.
+// Resume CRUD/upload/diff use the real backend.
 
 import { apiClient } from "./client";
-import {
-  mockDelay,
-  mockDiff,
-  mockResumeDetail,
-  mockResumes,
-} from "../lib/mock";
 
 export type DiffMode = "words" | "lines";
 export type ResumeFormatFilter = "all" | "pdf" | "docx";
 export type ResumeSortOption = "newest" | "oldest" | "title";
 
+export interface LatestAnalysisSummary {
+  id: string;
+  atsScore: number;
+  createdAt: Date;
+}
+
 export interface Resume {
   id: string;
   title: string;
   fileName: string;
+  fileType?: "pdf" | "docx";
   score: number;
   status: "draft" | "analyzing" | "ready" | "failed";
+  latestVersionNumber?: number;
+  latestAnalysis?: LatestAnalysisSummary | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -183,12 +185,6 @@ export interface RewriteResponse {
   version?: ResumeVersion;
 }
 
-export interface CreateResumePayload {
-  title: string;
-  fileName: string;
-  content: string;
-}
-
 export interface UpdateResumePayload {
   title?: string;
   content?: string;
@@ -266,30 +262,30 @@ export const resumeApi = {
       .then((r) => r.data);
   },
 
-  // diff: (id, from, to, mode) =>
-  //   apiClient.get<Diff>(`/resumes/${id}/diff`, { params: { from, to, mode } }).then((r) => r.data),
-  diff: async (
+  logExport: (id: string, versionId: string, format: "pdf"): Promise<void> =>
+    apiClient
+      .post(`/resumes/${id}/versions/${versionId}/export-events`, { format })
+      .then(() => undefined),
+
+  exportDocx: (id: string, versionId: string): Promise<Blob> =>
+    apiClient
+      .get<Blob>(`/resumes/${id}/versions/${versionId}/export`, {
+        params: { format: "docx" },
+        responseType: "blob",
+      })
+      .then((r) => r.data),
+
+  diff: (
     id: string,
     from: string,
     to: string,
     mode: DiffMode
-  ): Promise<Diff> => {
-    await mockDelay();
-    return { ...mockDiff, resumeId: id, from, to, mode };
-  },
-
-  // create: (data) => apiClient.post<ResumeDetail>("/resumes", data).then((r) => r.data),
-  create: async (data: CreateResumePayload): Promise<ResumeDetail> => {
-    await mockDelay();
-
-    return {
-      ...mockResumeDetail,
-      ...data,
-      id: `r${mockResumes.length + 1}`,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-  },
+  ): Promise<Diff> =>
+    apiClient
+      .get<Diff>(`/resumes/${id}/diff`, {
+        params: { from, to, mode },
+      })
+      .then((r) => r.data),
 
   update: (id: string, data: UpdateResumePayload): Promise<ResumeDetail> =>
     apiClient.patch<ResumeDetail>(`/resumes/${id}`, data).then((r) => r.data),

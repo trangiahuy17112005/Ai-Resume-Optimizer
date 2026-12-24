@@ -165,6 +165,9 @@ export function useUploadResume(): UseMutationResult<
 
       queryClient.invalidateQueries({ queryKey: resumeKeys.list() });
       queryClient.invalidateQueries({ queryKey: dashboardKey });
+      queryClient.invalidateQueries({ queryKey: ["analytics", "history"] });
+      queryClient.invalidateQueries({ queryKey: ["analytics", "versions"] });
+      queryClient.invalidateQueries({ queryKey: ["analytics", "insights"] });
       toast.success("Resume uploaded", `${title} · parsed and ready as V1`);
     },
     onError: (error: Error): void => {
@@ -187,6 +190,9 @@ export function useAnalyzeResume(
       queryClient.invalidateQueries({ queryKey: resumeKeys.detail(id) });
       queryClient.invalidateQueries({ queryKey: resumeKeys.analyses(id) });
       queryClient.invalidateQueries({ queryKey: dashboardKey });
+      queryClient.invalidateQueries({ queryKey: ["analytics", "history"] });
+      queryClient.invalidateQueries({ queryKey: ["analytics", "versions"] });
+      queryClient.invalidateQueries({ queryKey: ["analytics", "insights"] });
       queryClient.invalidateQueries({
         queryKey: resumeKeys.versionAnalysis(id, data.analysis.versionId),
       });
@@ -218,6 +224,9 @@ export function useApplyRewrites(
       queryClient.invalidateQueries({ queryKey: resumeKeys.detail(id) });
       queryClient.invalidateQueries({ queryKey: resumeKeys.list() });
       queryClient.invalidateQueries({ queryKey: dashboardKey });
+      queryClient.invalidateQueries({ queryKey: ["analytics", "history"] });
+      queryClient.invalidateQueries({ queryKey: ["analytics", "versions"] });
+      queryClient.invalidateQueries({ queryKey: ["analytics", "insights"] });
       toast.success(
         `${count} bullet${count === 1 ? "" : "s"} applied`,
         `${label} created`
@@ -244,6 +253,9 @@ export function useUpdateResume(
       queryClient.invalidateQueries({ queryKey: resumeKeys.detail(id) });
       queryClient.invalidateQueries({ queryKey: ["resumes"] });
       queryClient.invalidateQueries({ queryKey: ["resume", id] });
+      queryClient.invalidateQueries({ queryKey: ["analytics", "versions"] });
+      queryClient.invalidateQueries({ queryKey: ["analytics", "insights"] });
+      queryClient.invalidateQueries({ queryKey: dashboardKey });
       toast.success("Title updated", data.title);
     },
     onError: (error: Error): void => {
@@ -282,6 +294,8 @@ export function useDeleteResume(): UseMutationResult<void, Error, string> {
     onSuccess: (): void => {
       queryClient.invalidateQueries({ queryKey: resumeKeys.list() });
       queryClient.invalidateQueries({ queryKey: dashboardKey });
+      queryClient.invalidateQueries({ queryKey: ["analytics", "versions"] });
+      queryClient.invalidateQueries({ queryKey: ["analytics", "insights"] });
       toast.info("Resume deleted");
     },
     onError: (error: Error): void => {
