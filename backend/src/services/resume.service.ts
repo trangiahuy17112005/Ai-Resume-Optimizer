@@ -4,21 +4,27 @@ import mongoose from "mongoose";
 import path from "node:path";
 
 import env from "../config/env";
-import {
-  Resume,
-  type ResumeFileType,
-} from "../models/Resume";
+import { Resume, type ResumeFileType } from "../models/Resume";
+import { ResumeAnalysis } from "../models/ResumeAnalysis";
 import { ResumeVersion } from "../models/ResumeVersion";
 import ApiError from "../utils/ApiError";
+import { log } from "./activity.service";
 import {
   extractTextFromBuffer,
   parseResumeText,
+  reconcileStoredSections,
 } from "./resumeParser.service";
 
 export interface UploadedResumeFile {
   originalname: string;
   mimetype: string;
   buffer: Buffer;
+}
+
+export interface SerializedLatestAnalysis {
+  id: string;
+  atsScore: number;
+  createdAt: Date;
 }
 
 export interface SerializedResume {
@@ -33,6 +39,7 @@ export interface SerializedResume {
   createdAt: Date;
   updatedAt: Date;
   latestVersionNumber: number;
+  latestAnalysis: SerializedLatestAnalysis | null;
 }
 
 export interface SerializedVersion {
@@ -97,7 +104,8 @@ function serializeResume(
     createdAt: Date;
     updatedAt: Date;
   },
-  versionCount: number
+  versionCount: number,
+  latestAnalysis: SerializedLatestAnalysis | null = null
 ): SerializedResume {
   return {
     id: resume._id.toString(),
@@ -111,6 +119,7 @@ function serializeResume(
     createdAt: resume.createdAt,
     updatedAt: resume.updatedAt,
     latestVersionNumber: versionCount,
+    latestAnalysis,
   };
 }
 
@@ -135,7 +144,10 @@ function serializeVersion(version: {
   };
 
   if (version.parsedSections) {
-    result.parsedSections = version.parsedSections;
+    result.parsedSections = reconcileStoredSections(
+      version.parsedSections,
+      version.content
+    );
   }
 
   return result;
@@ -240,6 +252,18 @@ export async function uploadResume(
     resume.currentVersionId = version._id;
     await resume.save();
 
+    await log(userId, {
+      type: "upload",
+      title: `${resume.fileName} uploaded`,
+      subtitle: `${resume.title} · parsed and ready`,
+      label: "V1",
+      resumeId: resume._id.toString(),
+      metadata: {
+        fileName: resume.fileName,
+        versionId: version._id.toString(),
+      },
+    });
+
     return serializeResume(resume, 1);
   } catch (error) {
     await fs.unlink(absolutePath).catch(() => undefined);
@@ -320,9 +344,38 @@ export async function listResumes(
     countMap[item._id.toString()] = item.count;
   }
 
+  const pageAnalyses =
+    pageResumeIds.length > 0
+      ? await ResumeAnalysis.find({
+          userId: new mongoose.Types.ObjectId(userId),
+          resumeId: { $in: pageResumeIds },
+        })
+          .sort({ createdAt: -1, _id: -1 })
+          .select("resumeId atsScore createdAt")
+          .lean()
+      : [];
+  const latestAnalysisMap: {
+    [key: string]: SerializedLatestAnalysis;
+  } = {};
+
+  for (const analysis of pageAnalyses) {
+    const resumeId = analysis.resumeId.toString();
+    if (!latestAnalysisMap[resumeId]) {
+      latestAnalysisMap[resumeId] = {
+        id: analysis._id.toString(),
+        atsScore: analysis.atsScore,
+        createdAt: analysis.createdAt,
+      };
+    }
+  }
+
   return {
     resumes: documents.map((resume) =>
-      serializeResume(resume, countMap[resume._id.toString()] || 0)
+      serializeResume(
+        resume,
+        countMap[resume._id.toString()] || 0,
+        latestAnalysisMap[resume._id.toString()] || null
+      )
     ),
     pagination: {
       page,
