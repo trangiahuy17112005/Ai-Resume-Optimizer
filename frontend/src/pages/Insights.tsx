@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import {
   ResponsiveContainer,
   AreaChart,
@@ -56,6 +56,13 @@ interface ScoreTooltipProps {
   payload?: ReadonlyArray<TooltipPoint>;
 }
 
+interface ScopedEmptyStateProps {
+  icon: LucideIcon;
+  title: string;
+  description: string;
+  action?: ReactNode;
+}
+
 const SEV_TONE: { low: BadgeTone; medium: BadgeTone; high: BadgeTone } = {
   low: "neutral",
   medium: "warning",
@@ -78,26 +85,12 @@ export default function Insights(): ReactElement {
     );
   }
 
-  if (!data || data.empty) {
-    return (
-      <div className="space-y-6">
-        <PageHeader
-          title="Insights"
-          description="Patterns across all your resumes and analyses."
-        />
-        <EmptyState
-          icon={Sparkles}
-          title="No analyses yet"
-          description="Once you analyze a few resumes, this page lights up with trends across your data."
-          action={
-            <Button variant="accent" size="md" onClick={() => nav("/resumes")}>
-              Go to resumes
-            </Button>
-          }
-        />
-      </div>
-    );
+  if (!data) {
+    return <InsightsSkeleton />;
   }
+
+  const isEmpty = data.empty || data.totalAnalyses === 0;
+  const bestScoreTitle = data.bestScore.resumeTitle.trim();
 
   const trend = (data.scoreTrend ? data.scoreTrend : []).map((point, index) => ({
     label: `#${index + 1}`,
@@ -124,7 +117,7 @@ export default function Insights(): ReactElement {
           label="Best Score"
           value={data.bestScore.value}
           suffix="/ 100"
-          sub={data.bestScore.resumeTitle}
+          sub={bestScoreTitle ? bestScoreTitle : undefined}
           icon={Trophy}
         />
         <Kpi
@@ -143,62 +136,83 @@ export default function Insights(): ReactElement {
             </CardDescription>
           </div>
         </CardHeader>
-        <div className="h-[240px] -mx-2">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart
-              data={trend}
-              margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
-            >
-              <defs>
-                <linearGradient id="iScoreFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop
-                    offset="0%"
-                    stopColor="var(--accent)"
-                    stopOpacity={0.25}
-                  />
-                  <stop
-                    offset="100%"
-                    stopColor="var(--accent)"
-                    stopOpacity={0}
-                  />
-                </linearGradient>
-              </defs>
-              <CartesianGrid
-                stroke="var(--border)"
-                vertical={false}
-                strokeDasharray="3 4"
-              />
-              <XAxis
-                dataKey="label"
-                tick={{ fontSize: 11, fill: "var(--ink-muted)" }}
-                axisLine={false}
-                tickLine={false}
-              />
-              <YAxis
-                domain={[0, 100]}
-                tick={{ fontSize: 11, fill: "var(--ink-muted)" }}
-                axisLine={false}
-                tickLine={false}
-                width={28}
-              />
-              <Tooltip content={<ScoreTooltip />} />
-              <Area
-                type="monotone"
-                dataKey="score"
-                stroke="var(--accent)"
-                strokeWidth={2.5}
-                fill="url(#iScoreFill)"
-                dot={{
-                  r: 3.5,
-                  stroke: "var(--accent)",
-                  fill: "var(--surface)",
-                  strokeWidth: 2,
-                }}
-                activeDot={{ r: 6 }}
-              />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
+        {data.scoreTrend.length === 0 ? (
+          <ScopedEmptyState
+            icon={TrendingUp}
+            title="No score trend yet"
+            description={
+              isEmpty
+                ? "Upload and analyze a resume to start tracking your ATS score over time."
+                : "Run an analysis to start tracking your ATS score over time."
+            }
+            action={
+              <Button
+                variant="accent"
+                size="sm"
+                onClick={() => nav("/resumes")}
+              >
+                Go to resumes
+              </Button>
+            }
+          />
+        ) : (
+          <div className="h-[240px] -mx-2">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart
+                data={trend}
+                margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
+              >
+                <defs>
+                  <linearGradient id="iScoreFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop
+                      offset="0%"
+                      stopColor="var(--accent)"
+                      stopOpacity={0.25}
+                    />
+                    <stop
+                      offset="100%"
+                      stopColor="var(--accent)"
+                      stopOpacity={0}
+                    />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid
+                  stroke="var(--border)"
+                  vertical={false}
+                  strokeDasharray="3 4"
+                />
+                <XAxis
+                  dataKey="label"
+                  tick={{ fontSize: 11, fill: "var(--ink-muted)" }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  domain={[0, 100]}
+                  tick={{ fontSize: 11, fill: "var(--ink-muted)" }}
+                  axisLine={false}
+                  tickLine={false}
+                  width={28}
+                />
+                <Tooltip content={<ScoreTooltip />} />
+                <Area
+                  type="monotone"
+                  dataKey="score"
+                  stroke="var(--accent)"
+                  strokeWidth={2.5}
+                  fill="url(#iScoreFill)"
+                  dot={{
+                    r: 3.5,
+                    stroke: "var(--accent)",
+                    fill: "var(--surface)",
+                    strokeWidth: 2,
+                  }}
+                  activeDot={{ r: 6 }}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        )}
       </Card>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -212,9 +226,15 @@ export default function Insights(): ReactElement {
             </div>
           </CardHeader>
           {data.topIssues.length === 0 ? (
-            <p className="text-sm text-[var(--ink-muted)]">
-              No issues recorded yet.
-            </p>
+            <ScopedEmptyState
+              icon={AlertCircle}
+              title="No issues recorded yet"
+              description={
+                isEmpty
+                  ? "Analyze a resume to see the issues that come up most often."
+                  : "Your analyses haven't surfaced recurring issues."
+              }
+            />
           ) : (
             <div className="space-y-3">
               {data.topIssues.map((issue, index) => (
@@ -251,18 +271,25 @@ export default function Insights(): ReactElement {
             </div>
           </CardHeader>
           {data.topMissingKeywords.length === 0 ? (
-            <p className="text-sm text-[var(--ink-muted)]">
-              Nothing missing across your analyses — nice.
-            </p>
+            <ScopedEmptyState
+              icon={FileSearch}
+              title="No missing keywords yet"
+              description={
+                isEmpty
+                  ? "Analyze a resume to see which ATS keywords are missing."
+                  : "Nothing missing across your analyses — nice."
+              }
+            />
           ) : (
             <div className="flex flex-wrap gap-2">
               {data.topMissingKeywords.map((keyword, index) => (
                 <span
                   key={index}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--danger-soft)] text-[var(--danger)]"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--surface)] border border-[var(--border)] text-[var(--ink)]"
                 >
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--danger)] shrink-0" />
                   {keyword.keyword}
-                  <span className="tabular text-[10px] opacity-70">
+                  <span className="tabular text-[10px] font-semibold text-[var(--danger)]">
                     ×{keyword.count}
                   </span>
                 </span>
@@ -272,31 +299,42 @@ export default function Insights(): ReactElement {
         </Card>
       </div>
 
-      {data.topPresentKeywords.length > 0 && (
-        <Card>
-          <CardHeader>
-            <div>
-              <CardTitle className="text-base">Your Keyword Anchors</CardTitle>
-              <CardDescription className="mt-1">
-                Words ATS consistently sees on your resumes
-              </CardDescription>
-            </div>
-          </CardHeader>
+      <Card>
+        <CardHeader>
+          <div>
+            <CardTitle className="text-base">Your Keyword Anchors</CardTitle>
+            <CardDescription className="mt-1">
+              Words ATS consistently sees on your resumes
+            </CardDescription>
+          </div>
+        </CardHeader>
+        {data.topPresentKeywords.length === 0 ? (
+          <ScopedEmptyState
+            icon={Sparkles}
+            title="No keyword anchors yet"
+            description={
+              isEmpty
+                ? "Analyze a resume to see the keywords ATS consistently finds."
+                : "Recurring keywords from your analyses will appear here."
+            }
+          />
+        ) : (
           <div className="flex flex-wrap gap-2">
             {data.topPresentKeywords.map((keyword, index) => (
               <span
                 key={index}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--accent-soft)] text-[var(--accent-strong)]"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--surface)] border border-[var(--border)] text-[var(--ink)]"
               >
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] shrink-0" />
                 {keyword.keyword}
-                <span className="tabular text-[10px] opacity-70">
+                <span className="tabular text-[10px] font-semibold text-[var(--accent-strong)]">
                   ×{keyword.count}
                 </span>
               </span>
             ))}
           </div>
-        </Card>
-      )}
+        )}
+      </Card>
 
       <Card>
         <CardHeader>
@@ -307,54 +345,96 @@ export default function Insights(): ReactElement {
             </CardDescription>
           </div>
         </CardHeader>
-        <div className="overflow-x-auto -mx-2">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-[10px] uppercase tracking-wide text-[var(--ink-muted)] border-b border-[var(--border)]">
-                <th className="px-2 py-2 font-medium">Resume</th>
-                <th className="px-2 py-2 font-medium text-right">Latest</th>
-                <th className="px-2 py-2 font-medium text-right">Best</th>
-                <th className="px-2 py-2 font-medium text-right">
-                  Improvement
-                </th>
-                <th className="px-2 py-2 font-medium text-right">Analyses</th>
-                <th className="px-2 py-2 w-8" />
-              </tr>
-            </thead>
-            <tbody>
-              {data.resumePerformance.map((resume) => (
-                <tr
-                  key={resume.resumeId}
-                  onClick={() => nav(`/resumes/${resume.resumeId}`)}
-                  className="border-b border-[var(--border)] hover:bg-[var(--surface-2)] cursor-pointer transition-colors"
-                >
-                  <td className="px-2 py-3 font-medium truncate max-w-[260px]">
-                    {resume.title}
-                  </td>
-                  <td className="px-2 py-3 text-right tabular font-display font-semibold">
-                    {resume.latestScore}
-                  </td>
-                  <td className="px-2 py-3 text-right tabular text-[var(--ink-muted)]">
-                    {resume.bestScore}
-                  </td>
-                  <td className="px-2 py-3 text-right">
-                    <Badge tone={resume.improvement >= 0 ? "success" : "danger"}>
-                      {resume.improvement >= 0 ? "+" : ""}
-                      {resume.improvement}
-                    </Badge>
-                  </td>
-                  <td className="px-2 py-3 text-right tabular text-[var(--ink-muted)]">
-                    {resume.analysesCount}
-                  </td>
-                  <td className="px-2 py-3 text-[var(--ink-muted)]">
-                    <ChevronRight size={14} />
-                  </td>
+        {data.resumePerformance.length === 0 ? (
+          <ScopedEmptyState
+            icon={BarChart3}
+            title="No analyzed resumes yet"
+            description={
+              isEmpty
+                ? "Analyze a resume to see how each one is performing."
+                : "Per-resume performance appears once an analysis completes."
+            }
+          />
+        ) : (
+          <div className="overflow-x-auto -mx-2">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-[10px] uppercase tracking-wide text-[var(--ink-muted)] border-b border-[var(--border)]">
+                  <th className="px-2 py-2 font-medium">Resume</th>
+                  <th className="px-2 py-2 font-medium text-right">Latest</th>
+                  <th className="px-2 py-2 font-medium text-right">Best</th>
+                  <th className="px-2 py-2 font-medium text-right">
+                    Improvement
+                  </th>
+                  <th className="px-2 py-2 font-medium text-right">Analyses</th>
+                  <th className="px-2 py-2 w-8" />
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {data.resumePerformance.map((resume) => (
+                  <tr
+                    key={resume.resumeId}
+                    onClick={() => nav(`/resumes/${resume.resumeId}`)}
+                    className="border-b border-[var(--border)] hover:bg-[var(--surface-2)] cursor-pointer transition-colors"
+                  >
+                    <td className="px-2 py-3 font-medium truncate max-w-[260px]">
+                      {resume.title}
+                    </td>
+                    <td className="px-2 py-3 text-right tabular font-display font-semibold">
+                      {resume.latestScore}
+                    </td>
+                    <td className="px-2 py-3 text-right tabular text-[var(--ink-muted)]">
+                      {resume.bestScore}
+                    </td>
+                    <td className="px-2 py-3 text-right">
+                      <Badge
+                        tone={
+                          resume.improvement > 0
+                            ? "success"
+                            : resume.improvement < 0
+                              ? "danger"
+                              : "neutral"
+                        }
+                      >
+                        {resume.improvement >= 0 ? "+" : ""}
+                        {resume.improvement}
+                      </Badge>
+                    </td>
+                    <td className="px-2 py-3 text-right tabular text-[var(--ink-muted)]">
+                      {resume.analysesCount}
+                    </td>
+                    <td className="px-2 py-3 text-[var(--ink-muted)]">
+                      <ChevronRight size={14} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </Card>
+    </div>
+  );
+}
+
+function ScopedEmptyState({
+  icon: Icon,
+  title,
+  description,
+  action,
+}: ScopedEmptyStateProps): ReactElement {
+  return (
+    <div className="flex flex-col items-center justify-center text-center px-4 py-10">
+      <div className="h-11 w-11 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-strong)] flex items-center justify-center mb-3">
+        <Icon size={18} />
+      </div>
+      <div className="font-display text-sm font-semibold tracking-tight text-[var(--ink)]">
+        {title}
+      </div>
+      <p className="text-xs text-[var(--ink-muted)] mt-1 max-w-sm">
+        {description}
+      </p>
+      {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }

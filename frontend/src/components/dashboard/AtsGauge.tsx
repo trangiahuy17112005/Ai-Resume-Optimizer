@@ -3,7 +3,6 @@ import { motion } from "framer-motion";
 import { TrendingUp, TrendingDown, Minus } from "lucide-react";
 import type { ReactElement } from "react";
 
-import { Badge } from "../ui/Badge";
 import {
   Card,
   CardHeader,
@@ -15,24 +14,9 @@ import { cn } from "../../lib/utils";
 const RADIUS = 130;
 const ARC_LENGTH = Math.PI * RADIUS;
 
-type GaugeTone = "success" | "warning" | "danger" | "neutral";
-
-interface GaugeStatus {
-  label: string;
-  tone: GaugeTone;
-}
-
 interface AtsGaugeProps {
   score?: number;
   delta?: number;
-}
-
-function statusFor(score: number): GaugeStatus {
-  if (score >= 85) return { label: "Excellent", tone: "success" };
-  if (score >= 70) return { label: "Strong", tone: "success" };
-  if (score >= 55) return { label: "Fair", tone: "warning" };
-  if (score > 0) return { label: "Needs work", tone: "danger" };
-  return { label: "No score", tone: "neutral" };
 }
 
 function useCountUp(target: number, duration: number = 1100): number {
@@ -64,7 +48,6 @@ export function AtsGauge({
   const safeScore = Math.max(0, Math.min(100, score || 0));
   const pct = safeScore / 100;
   const dashLength = ARC_LENGTH * pct;
-  const status = statusFor(safeScore);
   const animated = useCountUp(safeScore);
 
   const DeltaIcon = delta > 0 ? TrendingUp : delta < 0 ? TrendingDown : Minus;
@@ -78,7 +61,6 @@ export function AtsGauge({
             How well your resume parses for ATS
           </CardDescription>
         </div>
-        <Badge tone={status.tone}>{status.label}</Badge>
       </CardHeader>
 
       <div className="flex-1 flex flex-col items-center justify-center gap-4 py-2">

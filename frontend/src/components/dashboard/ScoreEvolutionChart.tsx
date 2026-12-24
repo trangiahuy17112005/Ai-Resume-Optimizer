@@ -8,6 +8,7 @@ import {
   CartesianGrid,
 } from "recharts";
 import type { ReactElement } from "react";
+import { TrendingUp } from "lucide-react";
 
 import { Badge } from "../ui/Badge";
 import {
@@ -56,8 +57,11 @@ export function ScoreEvolutionChart({
   currentScore,
   delta,
 }: ScoreEvolutionChartProps): ReactElement {
+  const singlePoint = data.length <= 1;
+  const firstPoint = data.length > 0 ? data[0] : null;
+
   return (
-    <Card className="h-full">
+    <Card className="h-full flex flex-col">
       <CardHeader>
         <div>
           <CardTitle className="text-base">Score Evolution</CardTitle>
@@ -65,10 +69,12 @@ export function ScoreEvolutionChart({
             How your ATS score trended across versions
           </CardDescription>
         </div>
-        <Badge tone="success" className="gap-1">
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--success)]" /> On
-          track
-        </Badge>
+        {!singlePoint && (
+          <Badge tone="success" className="gap-1">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--success)]" /> On
+            track
+          </Badge>
+        )}
       </CardHeader>
 
       <div className="flex items-end justify-between gap-6 mb-4">
@@ -81,67 +87,92 @@ export function ScoreEvolutionChart({
             <span className="text-sm text-[var(--ink-muted)]">/ 100</span>
           </div>
         </div>
-        <div className="text-right">
-          <div className="text-xs text-[var(--ink-muted)]">Change vs V1</div>
-          <Badge tone={(delta >= 0 ? ("success") : ("danger"))} className="mt-1">
-            {(delta >= 0 ? ("+") : (""))}
-            {delta} pts
-          </Badge>
-        </div>
+        {!singlePoint && (
+          <div className="text-right">
+            <div className="text-xs text-[var(--ink-muted)]">
+              Change vs V1
+            </div>
+            <Badge
+              tone={delta >= 0 ? "success" : "danger"}
+              className="mt-1"
+            >
+              {delta >= 0 ? "+" : ""}
+              {delta} pts
+            </Badge>
+          </div>
+        )}
       </div>
 
-      <div className="h-[180px] -mx-2">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart
-            data={data}
-            margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
-          >
-            <defs>
-              <linearGradient id="scoreFill" x1="0" y1="0" x2="0" y2="1">
-                <stop
-                  offset="0%"
-                  stopColor="var(--accent)"
-                  stopOpacity={0.25}
-                />
-                <stop offset="100%" stopColor="var(--accent)" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid
-              stroke="var(--border)"
-              vertical={false}
-              strokeDasharray="3 4"
-            />
-            <XAxis
-              dataKey="label"
-              tick={{ fontSize: 11, fill: "var(--ink-muted)" }}
-              axisLine={false}
-              tickLine={false}
-            />
-            <YAxis
-              domain={[0, 100]}
-              tick={{ fontSize: 11, fill: "var(--ink-muted)" }}
-              axisLine={false}
-              tickLine={false}
-              width={28}
-            />
-            <Tooltip content={<CustomTooltip />} />
-            <Area
-              type="monotone"
-              dataKey="score"
-              stroke="var(--accent)"
-              strokeWidth={2.5}
-              fill="url(#scoreFill)"
-              dot={{
-                r: 4,
-                stroke: "var(--accent)",
-                fill: "var(--surface)",
-                strokeWidth: 2,
-              }}
-              activeDot={{ r: 6 }}
-            />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
+      {singlePoint ? (
+        <div className="flex flex-1 min-h-[76px] items-center gap-3 rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface-2)]/60 px-4 py-3">
+          <div className="h-9 w-9 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-strong)] flex items-center justify-center shrink-0">
+            <TrendingUp size={16} />
+          </div>
+          <div>
+            <div className="text-sm font-medium text-[var(--ink)]">
+              {firstPoint
+                ? `${firstPoint.label} scored ${firstPoint.score}/100`
+                : "Baseline saved"}
+            </div>
+            <div className="text-xs text-[var(--ink-muted)] mt-0.5">
+              Upload V2 or apply rewrites to track your score curve.
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="h-[180px] -mx-2">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart
+              data={data}
+              margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
+            >
+              <defs>
+                <linearGradient id="scoreFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop
+                    offset="0%"
+                    stopColor="var(--accent)"
+                    stopOpacity={0.25}
+                  />
+                  <stop offset="100%" stopColor="var(--accent)" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid
+                stroke="var(--border)"
+                vertical={false}
+                strokeDasharray="3 4"
+              />
+              <XAxis
+                dataKey="label"
+                tick={{ fontSize: 11, fill: "var(--ink-muted)" }}
+                axisLine={false}
+                tickLine={false}
+              />
+              <YAxis
+                domain={[0, 100]}
+                tick={{ fontSize: 11, fill: "var(--ink-muted)" }}
+                axisLine={false}
+                tickLine={false}
+                width={28}
+              />
+              <Tooltip content={<CustomTooltip />} />
+              <Area
+                type="monotone"
+                dataKey="score"
+                stroke="var(--accent)"
+                strokeWidth={2.5}
+                fill="url(#scoreFill)"
+                dot={{
+                  r: 4,
+                  stroke: "var(--accent)",
+                  fill: "var(--surface)",
+                  strokeWidth: 2,
+                }}
+                activeDot={{ r: 6 }}
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+      )}
     </Card>
   );
 }

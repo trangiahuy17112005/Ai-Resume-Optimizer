@@ -1,12 +1,12 @@
 import { useNavigate } from "react-router-dom";
 import type { ReactElement } from "react";
 import {
+  Activity,
   Gauge,
   Layers,
-  Lightbulb,
-  KeyRound,
   UploadCloud,
   Sparkles,
+  FileSearch,
 } from "lucide-react";
 
 import { StatCard } from "../components/dashboard/StatCard";
@@ -62,21 +62,7 @@ export default function Dashboard(): ReactElement {
 
   const resumesStat = profileStats.find((stat) => stat.label === "Resumes");
   const totalResumes = resumesStat ? resumesStat.value : versions.length;
-
-  if (!totalResumes) {
-    return (
-      <EmptyState
-        icon={UploadCloud}
-        title="Welcome — let's roast your resume"
-        description="Upload a PDF to get an instant ATS score, fixable issues, your strengths, and AI-rewritten bullets."
-        action={
-          <Button variant="accent" size="lg" onClick={() => nav("/resumes")}>
-            Upload your first resume
-          </Button>
-        }
-      />
-    );
-  }
+  const isEmptyLibrary = totalResumes === 0;
 
   const latestScore =
     scoreSeries.length > 0 ? scoreSeries[scoreSeries.length - 1].score : null;
@@ -84,45 +70,57 @@ export default function Dashboard(): ReactElement {
   const evolutionDelta =
     latestScore != null && firstScore != null ? latestScore - firstScore : 0;
 
-  const issuesValue = lastSparkValue(kpi.spark3);
-  const keywordsValue = lastSparkValue(kpi.spark4);
-  const latestVersion =
-    versions.length > 0 ? versions[versions.length - 1] : null;
+  const uploadsValue = lastSparkValue(kpi.spark1);
+  const analysesValue = lastSparkValue(kpi.spark2);
+  const rewritesValue = lastSparkValue(kpi.spark3);
+  const averageScoreValue = lastSparkValue(kpi.spark4);
+  const hasAnalyses = analysesValue != null && analysesValue > 0;
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <StatCard
-          label="ATS Score"
-          value={latestScore != null ? latestScore : "—"}
-          suffix={latestScore != null ? "/ 100" : undefined}
-          delta={evolutionDelta}
-          chart="bars"
-          data={kpi.spark1}
+          label="Avg ATS Score"
+          value={
+            hasAnalyses && averageScoreValue != null ? averageScoreValue : 0
+          }
+          suffix="/ 100"
+          delta={hasAnalyses ? sparkDelta(kpi.spark4) : null}
+          deltaSuffix=" pts"
           icon={Gauge}
         />
         <StatCard
-          label="Versions"
-          value={versions.length}
-          chart="line"
-          data={kpi.spark2}
+          label="Uploads"
+          value={uploadsValue != null ? uploadsValue : totalResumes}
+          delta={
+            uploadsValue != null && uploadsValue > 0
+              ? sparkDelta(kpi.spark1)
+              : null
+          }
+          deltaSuffix=""
+          icon={UploadCloud}
+        />
+        <StatCard
+          label="Analyses"
+          value={analysesValue != null ? analysesValue : 0}
+          delta={
+            analysesValue != null && analysesValue > 0
+              ? sparkDelta(kpi.spark2)
+              : null
+          }
+          deltaSuffix=""
+          icon={FileSearch}
+        />
+        <StatCard
+          label="Rewrites"
+          value={rewritesValue != null ? rewritesValue : 0}
+          delta={
+            rewritesValue != null && rewritesValue > 0
+              ? sparkDelta(kpi.spark3)
+              : null
+          }
+          deltaSuffix=""
           icon={Layers}
-        />
-        <StatCard
-          label="Issues Identified"
-          value={issuesValue != null ? issuesValue : "—"}
-          delta={sparkDelta(kpi.spark3)}
-          chart="line"
-          data={kpi.spark3}
-          icon={Lightbulb}
-        />
-        <StatCard
-          label="Keywords Matched"
-          value={keywordsValue != null ? keywordsValue : "—"}
-          delta={sparkDelta(kpi.spark4)}
-          chart="line"
-          data={kpi.spark4}
-          icon={KeyRound}
         />
       </div>
 
@@ -134,6 +132,22 @@ export default function Dashboard(): ReactElement {
               currentScore={latestScore != null ? latestScore : 0}
               delta={evolutionDelta}
             />
+          ) : isEmptyLibrary ? (
+            <EmptyState
+              icon={UploadCloud}
+              title="No score trend yet"
+              description="Upload and analyze your first resume to start tracking your ATS score."
+              action={
+                <Button
+                  variant="accent"
+                  size="md"
+                  onClick={() => nav("/resumes")}
+                >
+                  <UploadCloud size={14} /> Upload your first resume
+                </Button>
+              }
+              className="h-full min-h-[300px] justify-center py-10"
+            />
           ) : (
             <NoAnalysisCard onAction={() => nav("/resumes")} />
           )}
@@ -142,12 +156,14 @@ export default function Dashboard(): ReactElement {
           {latestScore != null ? (
             <AtsGauge score={latestScore} delta={evolutionDelta} />
           ) : (
-            <Card className="h-full flex items-center justify-center text-center">
+            <Card className="h-full min-h-[300px] flex flex-col items-center justify-center text-center">
               <div className="font-display text-sm font-semibold mb-1">
                 No score yet
               </div>
-              <div className="text-xs text-[var(--ink-muted)]">
-                Run analysis to populate
+              <div className="text-xs text-[var(--ink-muted)] max-w-[180px]">
+                {isEmptyLibrary
+                  ? "Upload and analyze a resume to see your ATS score"
+                  : "Run analysis to populate"}
               </div>
             </Card>
           )}
@@ -160,33 +176,34 @@ export default function Dashboard(): ReactElement {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-7">
           {versions.length > 0 ? (
-            <VersionStack
-              versions={versions}
-              resumeTitle={latestVersion ? latestVersion.title : undefined}
-            />
+            <VersionStack versions={versions} />
           ) : (
-            <Card className="h-full flex items-center justify-center text-center min-h-[200px]">
-              <div className="font-display text-sm font-semibold mb-1">
-                No versions yet
-              </div>
-              <div className="text-xs text-[var(--ink-muted)]">
-                Versions appear after you analyze and rewrite
-              </div>
-            </Card>
+            <EmptyState
+              icon={Layers}
+              title="No versions yet"
+              description={
+                isEmptyLibrary
+                  ? "Upload your first resume to start building versions."
+                  : "Versions appear after you analyze and rewrite."
+              }
+              className="h-full min-h-[220px] justify-center py-8"
+            />
           )}
         </div>
         <div className="lg:col-span-5">
           {activity.length > 0 ? (
             <ActivityFeed items={activity} />
           ) : (
-            <Card className="h-full flex items-center justify-center text-center min-h-[200px]">
-              <div className="font-display text-sm font-semibold mb-1">
-                Quiet here
-              </div>
-              <div className="text-xs text-[var(--ink-muted)]">
-                Your activity feed lights up after you analyze
-              </div>
-            </Card>
+            <EmptyState
+              icon={Activity}
+              title="Quiet here"
+              description={
+                isEmptyLibrary
+                  ? "Your activity feed lights up after you upload your first resume."
+                  : "Your activity feed lights up after you analyze."
+              }
+              className="h-full min-h-[220px] justify-center py-8"
+            />
           )}
         </div>
       </div>
