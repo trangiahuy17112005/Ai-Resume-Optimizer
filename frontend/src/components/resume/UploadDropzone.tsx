@@ -1,5 +1,6 @@
 import { useState } from "react";
-import type { ChangeEvent, ReactElement } from "react";
+import type { ChangeEvent, MouseEvent, ReactElement } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useDropzone } from "react-dropzone";
 import type { FileRejection } from "react-dropzone";
 import { motion } from "framer-motion";
@@ -8,15 +9,55 @@ import { UploadCloud, FileText, X, Loader2 } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
-import { useUploadResume } from "../../hooks/useResumes";
-import type { Resume } from "../../services/resume";
+import { resumeKeys, useUploadResume } from "../../hooks/useResumes";
+import { dashboardKey } from "../../hooks/useDashboard";
+import { useToast } from "../../context/UIContext";
+import { resumeApi } from "../../services/resume";
+import type { Resume, UploadResponse } from "../../services/resume";
 
 interface UploadDropzoneProps {
-  onUploaded?: (resume: Resume) => void;
+  onUploaded?: (resume: Resume, analysisError: string | null) => void;
+  onCancel?: () => void;
   compact?: boolean;
 }
 
+type UploadStage = "idle" | "uploading" | "analyzing";
+
 const MAX_BYTES = 5 * 1024 * 1024;
+const ANALYZE_TIMEOUT_MS = 90_000;
+const DOCX_MIME =
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+// Reject when the AI analysis call exceeds the client-side timeout.
+function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = window.setTimeout(() => {
+      reject(new Error("AI analysis timed out."));
+    }, timeoutMs);
+
+    promise.then(
+      (value): void => {
+        window.clearTimeout(timer);
+        resolve(value);
+      },
+      (error: unknown): void => {
+        window.clearTimeout(timer);
+        reject(error);
+      }
+    );
+  });
+}
+
+function isValidResumeFile(file: File | null): boolean {
+  if (!file) return false;
+
+  const hasValidType =
+    file.type === "application/pdf" ||
+    file.type === DOCX_MIME ||
+    /\.(pdf|docx)$/i.test(file.name);
+
+  return hasValidType && file.size > 0 && file.size <= MAX_BYTES;
+}
 
 function formatBytes(n: number): string {
   if (n < 1024) return `${n} B`;
@@ -26,20 +67,24 @@ function formatBytes(n: number): string {
 
 export function UploadDropzone({
   onUploaded,
+  onCancel,
   compact = false,
 }: UploadDropzoneProps): ReactElement {
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState<string>("");
   const [err, setErr] = useState<string>("");
+  const [stage, setStage] = useState<UploadStage>("idle");
   const upload = useUploadResume();
+  const queryClient = useQueryClient();
+  const toast = useToast();
+  const hasValidFile = isValidResumeFile(file);
+  const isBusy = stage !== "idle" || upload.isPending;
 
   const { getRootProps, getInputProps, isDragActive, isDragReject } = useDropzone(
     {
       accept: {
         "application/pdf": [".pdf"],
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [
-          ".docx",
-        ],
+        [DOCX_MIME]: [".docx"],
       },
       maxFiles: 1,
       maxSize: MAX_BYTES,
@@ -60,25 +105,68 @@ export function UploadDropzone({
   );
 
   async function submit(): Promise<void> {
-    if (!file) return;
+    if (!file || !isValidResumeFile(file) || isBusy) return;
     setErr("");
+    setStage("uploading");
 
+    let uploadResult: UploadResponse;
     try {
-      const data = await upload.mutateAsync({ file, title });
-      setFile(null);
-      setTitle("");
-      if (data.resume && onUploaded) onUploaded(data.resume);
+      uploadResult = await upload.mutateAsync({ file, title });
     } catch (error) {
+      setStage("idle");
       const message =
         (error instanceof Error ? (error.message) : ("Upload failed"));
       setErr(message);
+      return;
     }
+
+    const resume = uploadResult.resume ? uploadResult.resume : null;
+    if (!resume) {
+      setStage("idle");
+      setErr("Upload failed");
+      return;
+    }
+
+    setStage("analyzing");
+    let analysisError: string | null = null;
+
+    try {
+      const data = await withTimeout(
+        resumeApi.analyze(resume.id, {}),
+        ANALYZE_TIMEOUT_MS
+      );
+      queryClient.invalidateQueries({ queryKey: resumeKeys.detail(resume.id) });
+      queryClient.invalidateQueries({ queryKey: resumeKeys.list() });
+      queryClient.invalidateQueries({ queryKey: dashboardKey });
+      queryClient.invalidateQueries({ queryKey: ["analytics"] });
+      toast.success(
+        "Analysis complete",
+        `ATS score ${data.analysis.atsScore} / 100`
+      );
+    } catch (error) {
+      analysisError =
+        error instanceof Error ? error.message : "AI analysis failed.";
+      toast.info(
+        "Uploaded, but analysis failed",
+        "You can retry Analyze on the resume page."
+      );
+    }
+
+    setStage("idle");
+    setFile(null);
+    setTitle("");
+    if (onUploaded) onUploaded(resume, analysisError);
   }
 
   function reset(): void {
     setFile(null);
     setTitle("");
     setErr("");
+  }
+
+  function handleRemove(event: MouseEvent<HTMLButtonElement>): void {
+    event.stopPropagation();
+    reset();
   }
 
   return (
@@ -132,9 +220,11 @@ export function UploadDropzone({
             </div>
           </div>
           <button
-            onClick={reset}
+            type="button"
+            onClick={handleRemove}
+            aria-label="Remove selected file"
             className="h-8 w-8 rounded-full hover:bg-[var(--surface-2)] flex items-center justify-center text-[var(--ink-muted)]"
-            disabled={upload.isPending}
+            disabled={isBusy}
           >
             <X size={14} />
           </button>
@@ -142,31 +232,14 @@ export function UploadDropzone({
       )}
 
       {file && (
-        <div className="space-y-3">
-          <Input
-            placeholder="Resume title (optional)"
-            value={title}
-            onChange={(e: ChangeEvent<HTMLInputElement>) =>
-              setTitle(e.target.value)
-            }
-          />
-          <Button
-            onClick={submit}
-            variant="accent"
-            size="lg"
-            disabled={upload.isPending}
-            className="w-full"
-          >
-            {(upload.isPending ? ((
-              <>
-                <Loader2 size={14} className="animate-spin" />
-                Parsing…
-              </>
-            )) : ((
-              "Upload & parse"
-            )))}
-          </Button>
-        </div>
+        <Input
+          placeholder="Resume title (optional)"
+          value={title}
+          onChange={(e: ChangeEvent<HTMLInputElement>) =>
+            setTitle(e.target.value)
+          }
+          disabled={isBusy}
+        />
       )}
 
       {err && (
@@ -174,6 +247,40 @@ export function UploadDropzone({
           {err}
         </div>
       )}
+
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        {onCancel && (
+          <Button
+            type="button"
+            onClick={onCancel}
+            variant="outline"
+            size="md"
+          >
+            Cancel
+          </Button>
+        )}
+        <Button
+          type="button"
+          onClick={submit}
+          variant="accent"
+          size="md"
+          disabled={!hasValidFile || isBusy}
+        >
+          {stage === "uploading" ? (
+            <>
+              <Loader2 size={14} className="animate-spin" />
+              Uploading &amp; parsing...
+            </>
+          ) : stage === "analyzing" ? (
+            <>
+              <Loader2 size={14} className="animate-spin" />
+              Analyzing with AI...
+            </>
+          ) : (
+            "Upload & Analyze"
+          )}
+        </Button>
+      </div>
     </div>
   );
 }

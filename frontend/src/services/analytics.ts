@@ -1,17 +1,6 @@
-// ANALYTICS API — backed by mocks while the backend is offline.
-// TO ENABLE THE REAL BACKEND:
-//   1. Uncomment each `apiClient.get(...)` line below.
-//   2. Delete the mock implementation block underneath.
-//   3. Delete the import from "../lib/mock".
+// Analytics API backed by the real backend.
 
-// import { apiClient } from "./client";
-
-import {
-  mockAllVersions,
-  mockDelay,
-  mockHistory,
-  mockInsights,
-} from "../lib/mock";
+import { apiClient } from "./client";
 
 export interface SparkPoint {
   v: number;
@@ -113,21 +102,12 @@ export interface ProfileStat {
 }
 
 export const analyticsApi = {
-  // insights: () => apiClient.get<InsightsData>("/insights").then((r) => r.data),
-  insights: async (): Promise<InsightsData> => {
-    await mockDelay();
-    return mockInsights;
-  },
+  insights: (): Promise<InsightsData> =>
+    apiClient.get<InsightsData>("/insights").then((r) => r.data),
 
-  // versions: () => apiClient.get<VersionItem[]>("/versions").then((r) => r.data),
-  versions: async (): Promise<VersionItem[]> => {
-    await mockDelay();
-    return mockAllVersions;
-  },
+  versions: (): Promise<VersionItem[]> =>
+    apiClient.get<VersionItem[]>("/versions").then((r) => r.data),
 
-  // history: () => apiClient.get<HistoryData>("/history").then((r) => r.data),
-  history: async (): Promise<HistoryData> => {
-    await mockDelay();
-    return mockHistory;
-  },
+  history: (): Promise<HistoryData> =>
+    apiClient.get<HistoryData>("/history").then((r) => r.data),
 };

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { PDFViewer, PDFDownloadLink } from "@react-pdf/renderer";
 import { ArrowLeft, Download, FileText, Loader2 } from "lucide-react";
 
@@ -18,34 +19,39 @@ import { EmptyState } from "../components/ui/EmptyState";
 import { VersionSwitcher } from "../components/resume/VersionSwitcher";
 import { ResumeDocument } from "../components/export/ResumeDocument";
 import { useResume, useFullVersion } from "../hooks/useResumes";
-import { useAllVersions } from "../hooks/useAnalytics";
+import { dashboardKey } from "../hooks/useDashboard";
 import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/UIContext";
+import { resumeApi } from "../services/resume";
 import type { ResumeVersion } from "../services/resume";
 
 export default function Export(): ReactElement {
   const { id } = useParams();
   const nav = useNavigate();
+  const queryClient = useQueryClient();
+  const toast = useToast();
   const { user } = useAuth();
 
   const { data: resume, isLoading, error } = useResume(id);
-  const { data: versionItems } = useAllVersions();
-
-  const versions: ResumeVersion[] = (versionItems ? versionItems : []).map(
-    (item) => ({
-      id: item.id,
-      resumeId: id ? id : "",
-      label: item.label,
-      title: item.title,
-      content: "",
-      createdAt: new Date(),
-    })
-  );
-
   const [selectedVersionId, setSelectedVersionId] = useState<string | null>(
     null
   );
+  const [docxLoading, setDocxLoading] = useState<boolean>(false);
+
+  const versions: ResumeVersion[] =
+    resume && resume.versions ? resume.versions : [];
+  const currentVersionId =
+    resume && resume.currentVersionId ? resume.currentVersionId : null;
+  const hasCurrentVersion =
+    currentVersionId != null
+      ? versions.some((item) => item.id === currentVersionId)
+      : false;
   const defaultVersionId =
-    versions.length > 0 ? versions[versions.length - 1].id : null;
+    hasCurrentVersion && currentVersionId != null
+      ? currentVersionId
+      : versions.length > 0
+        ? versions[versions.length - 1].id
+        : null;
   const activeVersionId = selectedVersionId
     ? selectedVersionId
     : defaultVersionId;
@@ -61,25 +67,82 @@ export default function Export(): ReactElement {
   const docProps = useMemo(
     () => ({
       user,
-      version: version ? { ...version, parsedSections: undefined } : undefined,
+      version,
       title: resumeTitle,
     }),
     [user, version, resumeTitle]
   );
 
-  const fileName = useMemo((): string => {
-    const base = (resumeTitle || "resume")
+  const baseName = useMemo((): string => {
+    const sanitized = (resumeTitle || "resume")
       .replace(/[^a-z0-9\-_ ]/gi, "")
       .trim()
       .replace(/\s+/g, "_");
+
+    return sanitized.length > 0 ? sanitized : "resume";
+  }, [resumeTitle]);
+
+  const fileName = useMemo((): string => {
     const versionLabel = version ? version.label : "V1";
 
-    return `${base}_${versionLabel}.pdf`;
-  }, [resumeTitle, version]);
+    return `${baseName}_${versionLabel}.pdf`;
+  }, [baseName, version]);
+
+  const docxFileName = useMemo((): string => {
+    const versionLabel = version ? version.label : "V1";
+
+    return `${baseName}_${versionLabel}.docx`;
+  }, [baseName, version]);
 
   const isRewrite = version
     ? version.title.toLowerCase().includes("rewrite")
     : false;
+
+  // Record a PDF export once the client-side PDF blob is ready and clicked.
+  const handlePdfExported = (): void => {
+    if (!id || !activeVersionId) {
+      return;
+    }
+
+    resumeApi
+      .logExport(id, activeVersionId, "pdf")
+      .then((): void => {
+        queryClient.invalidateQueries({ queryKey: ["analytics", "history"] });
+        queryClient.invalidateQueries({ queryKey: dashboardKey });
+      })
+      .catch((): void => undefined);
+  };
+
+  // Download the server-generated DOCX for the active version.
+  const handleDownloadDocx = async (): Promise<void> => {
+    if (!id || !activeVersionId || docxLoading) {
+      return;
+    }
+
+    setDocxLoading(true);
+    try {
+      const blob = await resumeApi.exportDocx(id, activeVersionId);
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = docxFileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(objectUrl);
+      queryClient.invalidateQueries({ queryKey: ["analytics", "history"] });
+      queryClient.invalidateQueries({ queryKey: dashboardKey });
+      toast.success("DOCX downloaded", docxFileName);
+    } catch (downloadError: unknown) {
+      const message =
+        downloadError instanceof Error
+          ? downloadError.message
+          : "Request failed";
+      toast.error("Couldn't download DOCX", message);
+    } finally {
+      setDocxLoading(false);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -109,7 +172,7 @@ export default function Export(): ReactElement {
     <div className="space-y-6">
       <PageHeader
         title={`Export — ${resumeTitle || "Resume"}`}
-        description="Preview a clean ATS-friendly PDF and download when it looks right."
+        description="Preview a clean ATS-friendly PDF and download it as PDF or DOCX when it looks right."
         actions={
           <div className="flex items-center gap-2">
             <Button
@@ -137,25 +200,55 @@ export default function Export(): ReactElement {
               onChange={setSelectedVersionId}
             />
             {version && (
-              <PDFDownloadLink
-                document={<ResumeDocument {...docProps} />}
-                fileName={fileName}
-              >
-                {({ loading }): ReactElement => (
-                  <Button variant="accent" size="md" disabled={loading}>
-                    {loading ? (
-                      <>
-                        <Loader2 size={14} className="animate-spin" />{" "}
-                        Preparing…
-                      </>
-                    ) : (
-                      <>
-                        <Download size={14} /> Download PDF
-                      </>
-                    )}
-                  </Button>
-                )}
-              </PDFDownloadLink>
+              <>
+                <PDFDownloadLink
+                  document={<ResumeDocument {...docProps} />}
+                  fileName={fileName}
+                >
+                  {({ blob, loading }): ReactElement => (
+                    <Button
+                      variant="accent"
+                      size="md"
+                      disabled={loading}
+                      onClick={(): void => {
+                        if (!loading && blob) {
+                          handlePdfExported();
+                        }
+                      }}
+                    >
+                      {loading ? (
+                        <>
+                          <Loader2 size={14} className="animate-spin" />{" "}
+                          Preparing…
+                        </>
+                      ) : (
+                        <>
+                          <Download size={14} /> Download PDF
+                        </>
+                      )}
+                    </Button>
+                  )}
+                </PDFDownloadLink>
+                <Button
+                  variant="outline"
+                  size="md"
+                  disabled={docxLoading}
+                  onClick={(): void => {
+                    void handleDownloadDocx();
+                  }}
+                >
+                  {docxLoading ? (
+                    <>
+                      <Loader2 size={14} className="animate-spin" />{" "}
+                      Preparing…
+                    </>
+                  ) : (
+                    <>
+                      <Download size={14} /> Download DOCX
+                    </>
+                  )}
+                </Button>
+              </>
             )}
           </div>
         </CardHeader>

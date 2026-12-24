@@ -5,7 +5,7 @@ import type {
   ReactElement,
   ReactNode,
 } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import {
   Activity,
   ArrowLeft,
@@ -15,6 +15,7 @@ import {
   Pencil,
   Check,
   X,
+  RotateCcw,
 } from "lucide-react";
 
 import { PageHeader } from "../components/layout/PageHeader";
@@ -66,9 +67,22 @@ interface ParsedSectionsPreviewProps {
   version: ResumeVersion;
 }
 
+interface ResumeDetailLocationState {
+  analysisError?: string;
+}
+
 export default function ResumeDetail(): ReactElement {
   const { id } = useParams();
   const nav = useNavigate();
+  const location = useLocation();
+  const locationState = location.state as ResumeDetailLocationState | null;
+  const initialAnalysisError =
+    locationState && typeof locationState.analysisError === "string"
+      ? locationState.analysisError
+      : "";
+  const [uploadAnalysisError, setUploadAnalysisError] = useState<string>(
+    initialAnalysisError
+  );
 
   const { data, isLoading, error } = useResume(id);
   const resume = data;
@@ -173,6 +187,7 @@ export default function ResumeDetail(): ReactElement {
         versionId: activeVersionId,
         targetRole: targetRole.trim() ? targetRole.trim() : undefined,
       });
+      setUploadAnalysisError("");
     } catch {
       /* surfaced below */
     }
@@ -320,7 +335,7 @@ export default function ResumeDetail(): ReactElement {
               variant="accent"
               onClick={() => nav(`/resumes/${id}/export`)}
             >
-              <Download size={14} /> Export PDF
+              <Download size={14} /> Export
             </Button>
           </div>
         }
@@ -359,6 +374,10 @@ export default function ResumeDetail(): ReactElement {
                 <>
                   <Loader2 size={14} className="animate-spin" /> Analyzing…
                 </>
+              ) : analysis ? (
+                <>
+                  <RotateCcw size={14} /> Re-analyze
+                </>
               ) : (
                 <>
                   <Activity size={14} /> Analyze
@@ -370,6 +389,23 @@ export default function ResumeDetail(): ReactElement {
         {analyze.error && (
           <div className="mt-4 text-xs text-[var(--danger)] bg-[var(--danger-soft)] rounded-xl px-3 py-2">
             {analyze.error.message}
+          </div>
+        )}
+        {uploadAnalysisError && !analyze.error && (
+          <div className="mt-4 flex items-start justify-between gap-3 text-xs text-[var(--warning)] bg-[var(--warning-soft)] rounded-xl px-3 py-2">
+            <span>
+              Upload succeeded, but AI analysis didn't finish:{" "}
+              {uploadAnalysisError} You can click{" "}
+              {analysis ? "Re-analyze" : "Analyze"} above to try again.
+            </span>
+            <button
+              type="button"
+              onClick={() => setUploadAnalysisError("")}
+              aria-label="Dismiss analysis error"
+              className="shrink-0 rounded-full p-0.5 transition-colors hover:bg-[var(--surface)]/40"
+            >
+              <X size={13} />
+            </button>
           </div>
         )}
       </Card>
@@ -679,38 +715,34 @@ function ParsedSectionsPreview({
       {skills.length > 0 && (
         <div>
           <PreviewLabel>Skills ({skills.length})</PreviewLabel>
-          <div className="flex flex-wrap gap-1.5">
-            {skills.slice(0, 24).map((skill, index) => (
-              <Badge key={index} tone="accent">
-                {skill}
-              </Badge>
-            ))}
-          </div>
+          <p className="text-sm text-[var(--ink)] leading-relaxed">
+            {skills.join(", ")}
+          </p>
         </div>
       )}
 
       {projects.length > 0 && (
         <div>
           <PreviewLabel>Projects ({projects.length})</PreviewLabel>
-          <ul className="space-y-1.5">
+          <ul className="space-y-3">
             {projects.slice(0, 5).map((project, index) => {
-              const techStack = project.tech ?? [];
+              const techStack = project.tech ? project.tech : [];
               const period = project.period || project.date;
 
               return (
                 <li key={index}>
-                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                    <span className="text-[var(--ink)] font-medium">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <span className="text-[var(--ink)] font-medium min-w-0">
                       {project.name}
                     </span>
                     {period && (
-                      <span className="text-[11px] text-[var(--ink-muted)]">
+                      <span className="text-[11px] text-[var(--ink-muted)] shrink-0 text-right">
                         {period}
                       </span>
                     )}
                   </div>
                   {techStack.length > 0 && (
-                    <div className="mt-0.5 text-[11px] text-[var(--accent-strong)]">
+                    <div className="mt-0.5 text-[11px] text-[var(--accent-strong)] break-words">
                       {techStack.join(" · ")}
                     </div>
                   )}

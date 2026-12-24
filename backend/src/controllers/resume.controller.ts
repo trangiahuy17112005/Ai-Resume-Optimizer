@@ -14,9 +14,11 @@ import {
   listResumeAnalyses,
 } from "../services/analysis.service";
 import { applyResumeRewrites } from "../services/rewrite.service";
+import { generateDocxExport, logPdfExport } from "../services/export.service";
 import ApiError from "../utils/ApiError";
 import asyncHandler from "../utils/asyncHandler";
 import type { AnalyzeResumeInput } from "../validators/analysis";
+import { exportQuerySchema } from "../validators/export";
 import type { RewriteResumeInput } from "../validators/rewrite";
 import {
   listResumesQuerySchema,
@@ -148,6 +150,54 @@ export const rewrite = asyncHandler(
       input
     );
     res.json(result);
+  }
+);
+
+export const exportDocx = asyncHandler(
+  async (req: Request, res: Response): Promise<void> => {
+    if (!req.user) {
+      throw ApiError.unauthorized("Authentication required");
+    }
+
+    const query = exportQuerySchema.safeParse(req.query);
+    if (!query.success) {
+      throw ApiError.badRequest(
+        "Invalid export format. Only DOCX export is supported by this endpoint.",
+        query.error.issues
+      );
+    }
+
+    const exported = await generateDocxExport(
+      req.user.id,
+      String(req.params.id),
+      String(req.params.versionId)
+    );
+
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    );
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${exported.fileName}"`
+    );
+    res.setHeader("Content-Length", String(exported.buffer.length));
+    res.send(exported.buffer);
+  }
+);
+
+export const logExportEvent = asyncHandler(
+  async (req: Request, res: Response): Promise<void> => {
+    if (!req.user) {
+      throw ApiError.unauthorized("Authentication required");
+    }
+
+    await logPdfExport(
+      req.user.id,
+      String(req.params.id),
+      String(req.params.versionId)
+    );
+    res.status(204).end();
   }
 );
 

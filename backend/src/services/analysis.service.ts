@@ -6,6 +6,7 @@ import { ResumeAnalysis } from "../models/ResumeAnalysis";
 import { ResumeVersion } from "../models/ResumeVersion";
 import { getResumeAnalysisPrompt } from "../prompts/resumeAnalysis.prompt";
 import ApiError from "../utils/ApiError";
+import { log } from "./activity.service";
 import { generateJson } from "./ai.client";
 import {
   isValidObjectId,
@@ -188,6 +189,13 @@ export async function analyzeResumeVersion(
   }
 
   const filteredRewrites = filterBulletRewrites(parsed.data.bulletRewrites);
+  const previousAnalysis = await ResumeAnalysis.findOne({
+    userId,
+    resumeId: resume._id,
+  })
+    .sort({ createdAt: -1 })
+    .select("atsScore")
+    .lean();
 
   const analysis = await ResumeAnalysis.create({
     userId,
@@ -215,6 +223,28 @@ export async function analyzeResumeVersion(
     await ResumeAnalysis.deleteOne({ _id: analysis._id });
     throw ApiError.notFound("Resume not found");
   }
+
+  const previousScore = previousAnalysis ? previousAnalysis.atsScore : null;
+  const scoreDelta =
+    previousScore != null ? parsed.data.atsScore - previousScore : null;
+  const analysisLabel =
+    scoreDelta != null
+      ? `${scoreDelta >= 0 ? "+" : ""}${scoreDelta} pts`
+      : `ATS ${parsed.data.atsScore}/100`;
+
+  await log(userId, {
+    type: "analyze",
+    title: `Analysis complete on ${version.label}`,
+    subtitle: `${resume.title} · ATS score ${parsed.data.atsScore}/100`,
+    label: analysisLabel,
+    resumeId: resume._id.toString(),
+    metadata: {
+      analysisId: analysis._id.toString(),
+      versionId: version._id.toString(),
+      atsScore: parsed.data.atsScore,
+      delta: scoreDelta,
+    },
+  });
 
   return serializeAnalysis(analysis);
 }

@@ -1,6 +1,6 @@
 import {
   Upload,
-  Sparkles,
+  FileSearch,
   PenLine,
   CheckCircle2,
   FileDown,
@@ -40,7 +40,7 @@ interface ActivityFeedProps {
 
 const ICONS: IconMap = {
   upload: Upload,
-  analyze: Sparkles,
+  analyze: FileSearch,
   rewrite: PenLine,
   complete: CheckCircle2,
   export: FileDown,

@@ -5,16 +5,28 @@ import {
   View,
   Link,
   StyleSheet,
+  Font,
 } from "@react-pdf/renderer";
 import type { ReactElement, ReactNode } from "react";
 
+import regularFontUrl from "../../assets/fonts/BeVietnamPro-Regular.ttf?url";
+import boldFontUrl from "../../assets/fonts/BeVietnamPro-Bold.ttf?url";
 import type { User } from "../../types/auth";
+
+const PDF_FONT_FAMILY = "BeVietnamPro";
+
+Font.register({
+  family: PDF_FONT_FAMILY,
+  fonts: [
+    { src: regularFontUrl, fontWeight: "normal" },
+    { src: boldFontUrl, fontWeight: "bold" },
+  ],
+});
 
 const C = {
   ink: "#111418",
   inkMuted: "#5C6470",
   accent: "#2F4A3A",
-  accentSoft: "#E6EFE8",
   hairline: "#E5E5DF",
   bg: "#FFFFFF",
 };
@@ -26,7 +38,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 56,
     fontSize: 10.25,
     color: C.ink,
-    fontFamily: "Helvetica",
+    fontFamily: PDF_FONT_FAMILY,
     backgroundColor: C.bg,
     lineHeight: 1.5,
   },
@@ -37,7 +49,8 @@ const styles = StyleSheet.create({
   },
   name: {
     fontSize: 26,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: PDF_FONT_FAMILY,
+    fontWeight: "bold",
     letterSpacing: -0.6,
     color: C.ink,
     lineHeight: 1.15,
@@ -45,7 +58,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 11.5,
-    fontFamily: "Helvetica",
+    fontFamily: PDF_FONT_FAMILY,
     color: C.accent,
     letterSpacing: 0.4,
     lineHeight: 1.3,
@@ -87,7 +100,8 @@ const styles = StyleSheet.create({
   },
   sectionHeaderText: {
     fontSize: 9,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: PDF_FONT_FAMILY,
+    fontWeight: "bold",
     letterSpacing: 1.6,
     color: C.accent,
     textTransform: "uppercase",
@@ -118,13 +132,14 @@ const styles = StyleSheet.create({
   },
   expRole: {
     fontSize: 11,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: PDF_FONT_FAMILY,
+    fontWeight: "bold",
     color: C.ink,
   },
   expPeriod: {
     fontSize: 9.5,
     color: C.inkMuted,
-    fontFamily: "Helvetica",
+    fontFamily: PDF_FONT_FAMILY,
   },
   expCompanyLine: {
     fontSize: 10,
@@ -132,7 +147,8 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   expCompany: {
-    fontFamily: "Helvetica-Bold",
+    fontFamily: PDF_FONT_FAMILY,
+    fontWeight: "bold",
     color: C.accent,
   },
   bullet: {
@@ -166,7 +182,8 @@ const styles = StyleSheet.create({
   },
   eduDegree: {
     fontSize: 10.5,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: PDF_FONT_FAMILY,
+    fontWeight: "bold",
     color: C.ink,
   },
   eduMeta: {
@@ -185,18 +202,30 @@ const styles = StyleSheet.create({
   },
   projHeader: {
     flexDirection: "row",
-    alignItems: "baseline",
-    marginBottom: 2,
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    marginBottom: 1,
   },
   projName: {
+    flex: 1,
+    paddingRight: 12,
     fontSize: 10.75,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: PDF_FONT_FAMILY,
+    fontWeight: "bold",
     color: C.ink,
-    marginRight: 8,
+  },
+  projPeriod: {
+    flexShrink: 0,
+    fontSize: 9.5,
+    color: C.inkMuted,
+    fontFamily: PDF_FONT_FAMILY,
+    textAlign: "right",
   },
   projTech: {
     fontSize: 9.5,
     color: C.accent,
+    lineHeight: 1.4,
+    marginBottom: 4,
   },
   projDesc: {
     fontSize: 10.25,
@@ -216,19 +245,10 @@ const styles = StyleSheet.create({
   },
 
   // skills
-  skillsGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-  },
-  skillChip: {
-    fontSize: 9.5,
-    backgroundColor: C.accentSoft,
-    color: C.accent,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 999,
-    marginRight: 5,
-    marginBottom: 5,
+  skillsText: {
+    fontSize: 10.25,
+    lineHeight: 1.5,
+    color: C.ink,
   },
 
   // certifications
@@ -240,7 +260,8 @@ const styles = StyleSheet.create({
   },
   certName: {
     fontSize: 10.25,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: PDF_FONT_FAMILY,
+    fontWeight: "bold",
     color: C.ink,
   },
   certMeta: {
@@ -346,6 +367,7 @@ interface ParsedSections {
 
 interface ResumeVersionWithSections {
   id?: string;
+  content?: string;
   parsedSections?: ParsedSections;
 }
 
@@ -429,6 +451,17 @@ export function ResumeDocument({
   const certifications = p.certifications ? p.certifications : [];
   const languages = p.languages ? p.languages : [];
   const interests = p.interests ? p.interests : [];
+  const rawContent = version && version.content ? version.content.trim() : "";
+  const hasStructuredSections =
+    Boolean(p.summary && p.summary.trim().length > 0) ||
+    experience.length > 0 ||
+    projects.length > 0 ||
+    education.length > 0 ||
+    skills.length > 0 ||
+    certifications.length > 0 ||
+    languages.length > 0 ||
+    interests.length > 0;
+  const showRawContent = !hasStructuredSections && rawContent.length > 0;
 
   return (
     <Document title={title || displayName || "Resume"} author={displayName}>
@@ -512,16 +545,16 @@ export function ResumeDocument({
               return (
                 <View key={i} style={styles.projItem} wrap={false}>
                   <View style={styles.projHeader}>
-                    <Text style={styles.projName}>
-                      {proj.name}
-                      {period ? ` · ${period}` : ""}
-                    </Text>
-                    {proj.tech && proj.tech.length > 0 ? (
-                      <Text style={styles.projTech}>
-                        {proj.tech.join(" · ")}
-                      </Text>
+                    <Text style={styles.projName}>{proj.name}</Text>
+                    {period ? (
+                      <Text style={styles.projPeriod}>{period}</Text>
                     ) : null}
                   </View>
+                  {proj.tech && proj.tech.length > 0 ? (
+                    <Text style={styles.projTech}>
+                      {proj.tech.join(" · ")}
+                    </Text>
+                  ) : null}
                   {proj.bullets && proj.bullets.length > 0 ? (
                     proj.bullets.map((b, j) => <Bullet key={j}>{b}</Bullet>)
                   ) : proj.description ? (
@@ -572,13 +605,7 @@ export function ResumeDocument({
         {skills.length > 0 ? (
           <View style={styles.section}>
             <SectionHeader>Skills</SectionHeader>
-            <View style={styles.skillsGrid}>
-              {skills.map((s, i) => (
-                <Text key={i} style={styles.skillChip}>
-                  {s}
-                </Text>
-              ))}
-            </View>
+            <Text style={styles.skillsText}>{skills.join(", ")}</Text>
           </View>
         ) : null}
 
@@ -627,6 +654,13 @@ export function ResumeDocument({
                 </View>
               </View>
             )}
+          </View>
+        )}
+
+        {showRawContent && (
+          <View style={styles.section}>
+            <SectionHeader>Resume</SectionHeader>
+            <Text style={styles.summary}>{rawContent}</Text>
           </View>
         )}
 

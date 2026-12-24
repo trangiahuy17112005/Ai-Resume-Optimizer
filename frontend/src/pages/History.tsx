@@ -6,6 +6,7 @@ import {
   Upload,
   BarChart3,
   PenLine,
+  Download,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -16,7 +17,7 @@ import { Skeleton } from "../components/ui/Skeleton";
 import { EmptyState } from "../components/ui/EmptyState";
 import { cn, relativeTime } from "../lib/utils";
 import { useHistory } from "../hooks/useAnalytics";
-import type { ActivityItem, HistoryTotals } from "../services/analytics";
+import type { ActivityItem } from "../services/analytics";
 
 type BadgeTone = "neutral" | "accent" | "success" | "warning" | "danger" | "ink";
 
@@ -47,12 +48,14 @@ const ICONS: IconMap = {
   upload: Upload,
   analyze: BarChart3,
   rewrite: PenLine,
+  export: Download,
 };
 
 const TONES: ToneMap = {
   upload: "neutral",
   analyze: "accent",
   rewrite: "warning",
+  export: "success",
 };
 
 function dayKey(date: string | Date): string {
@@ -84,10 +87,6 @@ export default function History(): ReactElement {
     (): ActivityItem[] => (data ? data.events : []),
     [data]
   );
-  const totals: HistoryTotals = data
-    ? data.totals
-    : { all: 0, upload: 0, analyze: 0, rewrite: 0 };
-
   const filtered = useMemo((): ActivityItem[] => {
     if (filter === "all") return events;
 
@@ -131,8 +130,6 @@ export default function History(): ReactElement {
       <div className="inline-flex items-center gap-1 bg-[var(--surface)] border border-[var(--border)] p-1 rounded-full shadow-card">
         {FILTERS.map((option) => {
           const Icon = option.icon;
-          const count =
-            totals[option.key] != null ? totals[option.key] : events.length;
           const isActive = filter === option.key;
 
           return (
@@ -148,16 +145,6 @@ export default function History(): ReactElement {
             >
               <Icon size={13} />
               {option.label}
-              <span
-                className={cn(
-                  "tabular text-[10px] px-1.5 py-0.5 rounded-full",
-                  isActive
-                    ? "bg-white/20 text-white"
-                    : "bg-[var(--surface-2)] text-[var(--ink-muted)]"
-                )}
-              >
-                {count}
-              </span>
             </button>
           );
         })}
@@ -169,7 +156,7 @@ export default function History(): ReactElement {
           title="No activity yet"
           description={
             filter === "all"
-              ? "Once you upload, analyze, or rewrite a resume, events show up here."
+              ? "Once you upload, analyze, rewrite, or export a resume, events show up here."
               : "No events match this filter — try a different one."
           }
         />

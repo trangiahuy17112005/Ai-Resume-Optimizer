@@ -56,8 +56,6 @@ interface TrajectoryChartProps {
 
 interface VersionStackProps {
   versions: VersionItem[];
-  resumeId?: string;
-  resumeTitle?: string;
 }
 
 interface DeltaGlyphProps {
@@ -242,16 +240,13 @@ function TrajectoryChart({ versions }: TrajectoryChartProps): ReactElement {
 
 export function VersionStack({
   versions,
-  resumeId,
-  resumeTitle,
 }: VersionStackProps): ReactElement | null {
   const nav = useNavigate();
   if (versions.length === 0) return null;
 
   const visible = versions.slice(-3);
   const latest = visible[visible.length - 1];
-  const first = visible[0];
-  const totalDelta = latest.score - first.score;
+  const hasMultipleVersions = visible.length > 1;
 
   return (
     <Card className="h-full flex flex-col">
@@ -272,73 +267,32 @@ export function VersionStack({
         </Button>
       </CardHeader>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_220px] gap-5 items-stretch">
-        <div className="flex items-center gap-2 sm:gap-3">
-          {visible.map((v, i) => {
-            const prev = visible[i - 1];
-            const delta = (prev ? (v.score - prev.score) : (null));
-            const isLatest = v.id === latest.id;
-            return (
-              <Fragment key={v.id}>
-                {i > 0 && (
-                  <ArrowRight
-                    size={14}
-                    className="text-[var(--ink-muted)] shrink-0"
-                  />
-                )}
-                <VersionPill version={v} delta={delta} isLatest={isLatest} />
-              </Fragment>
-            );
-          })}
-        </div>
-
-        <div className="flex flex-col justify-between gap-4 lg:border-l lg:border-[var(--border)] lg:pl-5">
-          <div>
-            <div className="text-[10px] uppercase tracking-wide text-[var(--ink-muted)] font-semibold">
-              Latest
-            </div>
-            <div className="font-display text-lg font-semibold tracking-tight mt-1 truncate">
-              {resumeTitle || latest.title || latest.label}
-            </div>
-            <div className="text-xs text-[var(--ink-muted)] mt-0.5">
-              {latest.label} · {visible.length} version
-              {(visible.length > 1 ? ("s") : (""))}
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <div className="text-[10px] uppercase tracking-wide text-[var(--ink-muted)] font-semibold">
-              Since {first.label}
-            </div>
-            <div
-              className={cn(
-                "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold tabular",
-                totalDelta > 0 && "bg-[var(--accent-soft)] text-[var(--success)]",
-                totalDelta < 0 && "bg-[var(--danger-soft)] text-[var(--danger)]",
-                totalDelta === 0 &&
-                  "bg-[var(--surface-2)] text-[var(--ink-muted)]"
+      <div className="flex w-full items-center justify-center gap-2 sm:gap-3">
+        {visible.map((v, i) => {
+          const prev = visible[i - 1];
+          const delta = prev ? v.score - prev.score : null;
+          const isLatest = v.id === latest.id;
+          return (
+            <Fragment key={v.id}>
+              {i > 0 && (
+                <ArrowRight
+                  size={14}
+                  className="text-[var(--ink-muted)] shrink-0"
+                />
               )}
-            >
-              <DeltaGlyph delta={totalDelta} size={12} />
-              {(totalDelta > 0 ? ("+") : (""))}
-              {totalDelta} pts overall
-            </div>
-          </div>
-
-          <Button
-            variant="accent"
-            size="sm"
-            disabled={!resumeId}
-            onClick={() => resumeId && nav(`/resumes/${resumeId}`)}
-            className="w-full"
-          >
-            Open Resume <ArrowUpRight size={13} />
-          </Button>
-        </div>
+              <VersionPill version={v} delta={delta} isLatest={isLatest} />
+            </Fragment>
+          );
+        })}
       </div>
 
-      <div className="flex-1 mt-6 pt-5 border-t border-[var(--border)] space-y-5">
-        <TrajectoryChart versions={visible} />
+      <div
+        className={cn(
+          "flex-1 mt-6 pt-5 border-t border-[var(--border)]",
+          hasMultipleVersions && "space-y-5"
+        )}
+      >
+        {hasMultipleVersions && <TrajectoryChart versions={visible} />}
         <TierBar score={latest.score} />
       </div>
     </Card>

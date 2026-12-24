@@ -1,10 +1,12 @@
 import express from "express";
 
 import * as resumeController from "../controllers/resume.controller";
+import * as versionController from "../controllers/version.controller";
 import { requireAuth } from "../middleware/auth";
 import { analyzeLimiter, uploadLimiter } from "../middleware/rateLimit";
 import { uploadResumeFile } from "../middleware/upload";
 import { validateBody } from "../middleware/validate";
+import { exportEventSchema } from "../validators/export";
 import {
   analyzeResumeSchema,
   rewriteResumeSchema,
@@ -34,9 +36,19 @@ router.post(
   resumeController.rewrite
 );
 router.get("/:id/analyses", resumeController.listAnalyses);
+router.get("/:id/diff", versionController.diff);
 router.get(
   "/:id/versions/:versionId/analysis",
   resumeController.getVersionAnalysis
+);
+router.get(
+  "/:id/versions/:versionId/export",
+  resumeController.exportDocx
+);
+router.post(
+  "/:id/versions/:versionId/export-events",
+  validateBody(exportEventSchema),
+  resumeController.logExportEvent
 );
 router.get("/:id", resumeController.get);
 router.get("/:id/versions/:versionId", resumeController.getVersion);

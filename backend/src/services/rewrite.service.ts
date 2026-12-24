@@ -4,6 +4,7 @@ import { Resume } from "../models/Resume";
 import { ResumeAnalysis } from "../models/ResumeAnalysis";
 import { ResumeVersion } from "../models/ResumeVersion";
 import ApiError from "../utils/ApiError";
+import { log } from "./activity.service";
 import { isValidObjectId } from "../validators/analysis";
 import type { RewriteResumeInput } from "../validators/rewrite";
 
@@ -258,6 +259,19 @@ export async function applyResumeRewrites(
     await ResumeVersion.deleteOne({ _id: newVersion._id });
     throw error;
   }
+
+  await log(userId, {
+    type: "rewrite",
+    title: `${appliedCount} bullet${appliedCount === 1 ? "" : "s"} rewritten`,
+    subtitle: `${resume.title} · ${sourceVersion.label} → ${newVersion.label}`,
+    label: `${newVersion.label} created`,
+    resumeId: resume._id.toString(),
+    metadata: {
+      appliedCount,
+      sourceVersionId: sourceVersion._id.toString(),
+      versionId: newVersion._id.toString(),
+    },
+  });
 
   return {
     appliedCount,
