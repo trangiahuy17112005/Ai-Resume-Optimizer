@@ -5,8 +5,11 @@ import type { ReactElement } from "react";
 
 import { DarkPanel } from "./DarkPanel";
 import { HeroDashboardPreview } from "./HeroDashboardPreview";
+import { useAuth } from "../../context/AuthContext";
 
 export function HeroSection(): ReactElement {
+  const { user } = useAuth();
+
   return (
     <section className="relative w-full">
       <DarkPanel
@@ -26,7 +29,7 @@ export function HeroSection(): ReactElement {
               className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/8 border border-white/10 backdrop-blur-md"
             >
               <span className="text-[11px] tracking-wide text-white/85 uppercase font-semibold">
-                Now scoring against ATS 2026 criteria
+                Resume · ATS match · Cover letter · Mock interview
               </span>
             </motion.div>
 
@@ -59,9 +62,10 @@ export function HeroSection(): ReactElement {
               transition={{ duration: 0.7, delay: 0.15 }}
               className="text-white/80 text-base sm:text-lg lg:text-[19px] mt-6 max-w-[540px] leading-relaxed"
             >
-              Upload your resume. Get an instant ATS score, fixable issues, and
-              AI-rewritten bullets that actually sound like you — built for
-              engineers, by engineers.
+              Upload your resume to get an instant ATS score, rewrite weak
+              bullets with AI, match any job description, generate a tailored
+              cover letter, and practice interviews — all in one workspace
+              built for engineers.
             </motion.p>
 
             <motion.div
@@ -71,10 +75,12 @@ export function HeroSection(): ReactElement {
               className="flex flex-wrap items-center gap-3 mt-8"
             >
               <Link
-                to="/register"
+                to={user ? "/dashboard" : "/register"}
                 className="group relative inline-flex items-center gap-2 h-12 px-5 rounded-full font-bold text-[14px] text-ink bg-white shadow-[0_10px_30px_-10px_rgba(0,0,0,0.35)] transition-all hover:bg-ink hover:text-white hover:shadow-[0_14px_36px_-10px_rgba(0,0,0,0.45)] focus-visible:bg-ink focus-visible:text-white active:bg-ink active:text-white active:scale-[0.98]"
               >
-                <span className="relative">Upload your resume</span>
+                <span className="relative">
+                  {user ? "Open dashboard" : "Upload your resume"}
+                </span>
                 <ArrowRight
                   size={15}
                   className="relative group-hover:translate-x-0.5 transition-transform"
@@ -102,11 +108,11 @@ export function HeroSection(): ReactElement {
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-1 w-1 rounded-full bg-white/30" />
-                Free ATS analysis
+                PDF &amp; DOCX import/export
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-1 w-1 rounded-full bg-white/30" />
-                47,300+ resumes analyzed
+                4 AI tools, one workflow
               </span>
             </motion.div>
           </div>
