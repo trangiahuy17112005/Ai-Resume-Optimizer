@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Upload, Cpu, FileDown, ArrowRight, Check } from "lucide-react";
+import { Upload, Cpu, Target, ArrowRight, Check } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ReactElement } from "react";
 
@@ -110,47 +110,55 @@ function AnalyzeVisual(): ReactElement {
   );
 }
 
-function DownloadVisual(): ReactElement {
+function ApplyVisual(): ReactElement {
+  const rows = [
+    { label: "ATS Match", value: "86% match", tone: "accent" },
+    { label: "Cover Letter", value: "Ready · PDF + DOCX", tone: "accent" },
+    { label: "Mock Interview", value: "6 questions · AI feedback", tone: "muted" },
+  ];
+
   return (
     <div className="relative rounded-2xl bg-gradient-to-br from-[var(--surface-2)]/60 to-[var(--surface)] border border-[var(--border)] p-4">
-      <div className="flex items-center gap-3">
-        <div className="relative shrink-0">
-          <div className="h-12 w-9 rounded-md bg-[var(--surface)] border border-[var(--border)] shadow-card flex flex-col gap-[2px] p-1.5">
-            <div className="h-[2px] w-3/4 rounded bg-[var(--ink-muted)]/40" />
-            <div className="h-[2px] w-full rounded bg-[var(--ink-muted)]/25" />
-            <div className="h-[2px] w-5/6 rounded bg-[var(--ink-muted)]/25" />
-            <div className="h-[2px] w-2/3 rounded bg-[var(--ink-muted)]/25" />
-            <div className="mt-auto h-[5px] w-full rounded-[1px] bg-[var(--accent-soft)]" />
-          </div>
-          <div
-            className="absolute -bottom-1.5 -right-1.5 h-5 px-1.5 rounded-md text-white text-[8px] font-bold flex items-center"
-            style={{
-              background:
-                "linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%)",
-            }}
+      <div className="flex items-center gap-2 mb-3">
+        <Target size={14} className="text-[var(--accent-strong)]" />
+        <div className="text-[11px] font-semibold text-[var(--ink)]">
+          Application toolkit
+        </div>
+        <div className="ml-auto inline-flex items-center gap-1 h-5 px-2 rounded-full bg-[var(--accent-soft)] text-[var(--accent-strong)] text-[9px] font-semibold">
+          all synced
+        </div>
+      </div>
+      <div className="space-y-2">
+        {rows.map((row, index) => (
+          <motion.div
+            key={row.label}
+            initial={{ opacity: 0, y: 6 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.4, delay: 0.15 + index * 0.1 }}
+            className="flex items-center justify-between gap-2 rounded-xl bg-[var(--surface)] border border-[var(--border)] px-3 py-2.5"
           >
-            PDF
-          </div>
-        </div>
-        <div className="flex-1 min-w-0 text-left">
-          <div className="text-[12px] font-semibold text-[var(--ink)] truncate">
-            resume_v3_optimized.pdf
-          </div>
-          <div className="text-[10px] text-[var(--ink-muted)] mt-0.5">
-            ATS-ready · 1 page
-          </div>
-        </div>
-        <button className="h-9 w-9 rounded-full bg-[var(--ink)] text-[var(--bg)] flex items-center justify-center shrink-0 transition-transform hover:-translate-y-0.5">
-          <FileDown size={13} />
-        </button>
+            <span className="text-[11px] font-semibold text-[var(--ink)]">
+              {row.label}
+            </span>
+            <span
+              className={`text-[10px] font-semibold tabular ${
+                row.tone === "accent"
+                  ? "text-[var(--accent-strong)]"
+                  : "text-[var(--ink-muted)]"
+              }`}
+            >
+              {row.value}
+            </span>
+          </motion.div>
+        ))}
       </div>
       <div className="mt-3 pt-3 border-t border-[var(--border)] flex items-center justify-between">
-        <div className="inline-flex items-center gap-1 h-5 px-2 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-[10px] font-semibold tabular-nums">
-          ATS 86
+        <div className="text-[10px] text-[var(--ink-muted)]">
+          One resume library
         </div>
-        <div className="text-[10px] text-[var(--ink-muted)] tabular-nums">
-          <span className="text-[var(--accent)] font-semibold">+24 pts</span>{" "}
-          from V1
+        <div className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--accent-strong)] tabular-nums">
+          Interview-ready
         </div>
       </div>
     </div>
@@ -170,22 +178,22 @@ const STEPS: Step[] = [
     n: "01",
     icon: Upload,
     title: "Upload your resume",
-    desc: "Drop a PDF or DOCX. We parse it in seconds — no signup wall, no nonsense.",
+    desc: "Drop a PDF or DOCX. We parse your experience, skills, and structure in seconds — no cleanup required.",
     Visual: UploadVisual,
   },
   {
     n: "02",
     icon: Cpu,
-    title: "AI analyzes & roasts",
-    desc: "Gemini scores against ATS rubrics, surfaces 5 issues + 5 strengths, and drafts rewrites.",
+    title: "Analyze, rewrite & version",
+    desc: "Get an ATS score with concrete issues and strengths, apply AI rewrites, then compare versions side by side.",
     Visual: AnalyzeVisual,
   },
   {
     n: "03",
-    icon: FileDown,
-    title: "Download optimized PDF",
-    desc: "Apply rewrites, save a new version, and export a clean ATS-friendly PDF.",
-    Visual: DownloadVisual,
+    icon: Target,
+    title: "Match, write & practice",
+    desc: "Paste a job description for a match score, generate a tailored cover letter, and rehearse with a mock interview.",
+    Visual: ApplyVisual,
   },
 ];
 
@@ -199,7 +207,7 @@ export function HowItWorks(): ReactElement {
       <SectionHeader
         eyebrow="How it works"
         title={<>From upload to interview-ready in&nbsp;3 steps.</>}
-        sub="No prompt engineering. No ten-step funnels. Drop, analyze, ship."
+        sub="One connected workflow: improve your resume, tailor it to the job, then practice before you apply."
       />
 
       <div className="mt-16 relative grid grid-cols-1 lg:grid-cols-3 gap-5">
