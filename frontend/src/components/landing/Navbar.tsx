@@ -6,6 +6,7 @@ import type { ReactElement } from "react";
 
 import AILogo from "../layout/AILogo";
 import { cn } from "../../lib/utils";
+import { useAuth } from "../../context/AuthContext";
 
 interface NavLink {
   label: string;
@@ -15,11 +16,14 @@ interface NavLink {
 const NAV_LINKS: NavLink[] = [
   { label: "Features", href: "#features" },
   { label: "How it works", href: "#how-it-works" },
-  { label: "Dashboard", href: "#dashboard-preview" },
-  { label: "Pricing", href: "#pricing" },
+  { label: "AI suite", href: "#suite" },
+  { label: "Product", href: "#dashboard-preview" },
+  { label: "Testimonials", href: "#testimonials" },
+  { label: "FAQ", href: "#faq" },
 ];
 
 export function Navbar(): ReactElement {
+  const { user } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [activeHref, setActiveHref] = useState<string | null>(null);
@@ -53,11 +57,11 @@ export function Navbar(): ReactElement {
           <Link to="/" className="flex items-center gap-2.5 pl-1">
             <AILogo />
             <span className="font-display text-[15px] font-semibold tracking-tight text-[var(--ink)] hidden sm:inline">
-              Resume Roaster
+              CV Anta
             </span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-1 absolute left-1/2 -translate-x-1/2">
+          <nav className="hidden lg:flex items-center gap-1 absolute left-1/2 -translate-x-1/2">
             {NAV_LINKS.map((l) => (
               <a
                 key={l.href}
@@ -76,25 +80,40 @@ export function Navbar(): ReactElement {
           </nav>
 
           <div className="flex items-center gap-2">
-            <Link
-              to="/login"
-              className="hidden sm:inline-flex h-9 px-4 rounded-full text-[13px] font-medium text-[var(--ink)] hover:bg-[var(--surface-2)] items-center transition-colors"
-            >
-              Sign in
-            </Link>
-            <Link
-              to="/register"
-              className="group inline-flex items-center gap-1.5 h-9 pl-4 pr-3.5 rounded-full bg-blue-600 text-white text-[13px] font-semibold hover:bg-blue-700 active:scale-[0.98] transition-all"
-            >
-              Get started
-              <ArrowRight
-                size={13}
-                className="group-hover:translate-x-0.5 transition-transform"
-              />
-            </Link>
+            {user ? (
+              <Link
+                to="/dashboard"
+                className="group inline-flex items-center gap-1.5 h-9 pl-4 pr-3.5 rounded-full bg-blue-600 text-white text-[13px] font-semibold hover:bg-blue-700 active:scale-[0.98] transition-all"
+              >
+                Dashboard
+                <ArrowRight
+                  size={13}
+                  className="group-hover:translate-x-0.5 transition-transform"
+                />
+              </Link>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="hidden sm:inline-flex h-9 px-4 rounded-full text-[13px] font-medium text-[var(--ink)] hover:bg-[var(--surface-2)] items-center transition-colors"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  to="/register"
+                  className="group inline-flex items-center gap-1.5 h-9 pl-4 pr-3.5 rounded-full bg-blue-600 text-white text-[13px] font-semibold hover:bg-blue-700 active:scale-[0.98] transition-all"
+                >
+                  Get started
+                  <ArrowRight
+                    size={13}
+                    className="group-hover:translate-x-0.5 transition-transform"
+                  />
+                </Link>
+              </>
+            )}
             <button
               onClick={() => setOpen((o) => !o)}
-              className="md:hidden h-9 w-9 rounded-full flex items-center justify-center text-[var(--ink)] hover:bg-[var(--surface-2)]"
+              className="lg:hidden h-9 w-9 rounded-full flex items-center justify-center text-[var(--ink)] hover:bg-[var(--surface-2)]"
               aria-label="Toggle menu"
             >
               {open ? <X size={16} /> : <Menu size={16} />}
@@ -107,7 +126,7 @@ export function Navbar(): ReactElement {
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
-            className="md:hidden border-t border-[var(--border)] px-3 py-3 space-y-1"
+            className="lg:hidden border-t border-[var(--border)] px-3 py-3 space-y-1"
           >
             {NAV_LINKS.map((l) => (
               <a
@@ -127,12 +146,23 @@ export function Navbar(): ReactElement {
                 {l.label}
               </a>
             ))}
-            <Link
-              to="/login"
-              className="block px-3 py-2 rounded-xl text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-2)]"
-            >
-              Sign in
-            </Link>
+            {user ? (
+              <Link
+                to="/dashboard"
+                onClick={() => setOpen(false)}
+                className="block px-3 py-2 rounded-xl text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-2)]"
+              >
+                Dashboard
+              </Link>
+            ) : (
+              <Link
+                to="/login"
+                onClick={() => setOpen(false)}
+                className="block px-3 py-2 rounded-xl text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-2)]"
+              >
+                Sign in
+              </Link>
+            )}
           </motion.div>
         )}
       </div>

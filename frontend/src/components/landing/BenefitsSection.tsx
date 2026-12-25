@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { PhoneCall, ShieldCheck, Zap, Search, PenLine } from "lucide-react";
+import { Bot, Gauge, PenLine, ShieldCheck, Target } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ReactElement } from "react";
 
@@ -13,29 +13,29 @@ interface Benefit {
 
 const BENEFITS: Benefit[] = [
   {
-    icon: PhoneCall,
-    title: "3.2× more callbacks",
-    desc: "Users hit interview rates that matched their target roles, not their fears.",
+    icon: Gauge,
+    title: "Scores you can act on",
+    desc: "A clear ATS score with category breakdowns, exact issues, and AI rewrites you can apply in one click.",
   },
   {
     icon: ShieldCheck,
-    title: "Parsed by every ATS",
-    desc: "Greenhouse, Lever, Workday — your resume now reads cleanly to all of them.",
+    title: "Built for real ATS parsers",
+    desc: "Clean, ATS-friendly structure checked against the same rules Greenhouse, Lever, and Workday rely on.",
   },
   {
     icon: PenLine,
-    title: "Bullets that brag, not bore",
-    desc: "Quantified outcomes, strong verbs, and your voice — never the AI's.",
+    title: "Rewrites that still sound like you",
+    desc: "Quantified outcomes and stronger verbs grounded in your experience — never generic AI fluff.",
   },
   {
-    icon: Zap,
-    title: "Apply in minutes, not weeks",
-    desc: "Tailor your resume to a JD in under 60 seconds. Then apply to 20 jobs by lunch.",
+    icon: Target,
+    title: "Tailored to every job",
+    desc: "Paste a job description to see your match score, missing keywords, a tailored cover letter, and role-specific interview questions.",
   },
   {
-    icon: Search,
-    title: "Match the right keywords",
-    desc: "Stop guessing what recruiters search for. We surface the exact terms missing.",
+    icon: Bot,
+    title: "Practice before the real thing",
+    desc: "Answer mock technical or HR questions and get AI feedback, scores, and tips before the actual interview.",
   },
 ];
 
@@ -46,35 +46,35 @@ export function BenefitsSection(): ReactElement {
       style={{ maxWidth: 1240, marginLeft: "auto", marginRight: "auto" }}
     >
       <SectionHeader
-        eyebrow="Outcomes"
+        eyebrow="Why CV Anta"
         title={<>The point isn't a better resume. It's a better offer.</>}
-        sub="What our users actually report after their second analysis."
+        sub="One workspace that takes you from scoring to applying to interviewing — with AI at every step."
       />
 
       <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 sm:gap-5">
-        {BENEFITS.map((b, i) => (
+        {BENEFITS.map((benefit, index) => (
           <motion.div
-            key={b.title}
+            key={benefit.title}
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.5, delay: i * 0.05 }}
+            transition={{ duration: 0.5, delay: index * 0.05 }}
             className={`rounded-[22px] bg-[var(--surface)] border border-[var(--border)] shadow-card hover:shadow-hover transition-all p-5 sm:p-6 ${
-              i === 0
+              index === 0
                 ? "lg:col-span-3"
-                : i === 1
-                ? "lg:col-span-3"
-                : "lg:col-span-2"
+                : index === 1
+                  ? "lg:col-span-3"
+                  : "lg:col-span-2"
             }`}
           >
             <div className="h-10 w-10 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-strong)] flex items-center justify-center mb-4">
-              <b.icon size={16} strokeWidth={2.25} />
+              <benefit.icon size={16} strokeWidth={2.25} />
             </div>
             <h3 className="font-display text-[17px] font-semibold tracking-tight text-[var(--ink)]">
-              {b.title}
+              {benefit.title}
             </h3>
             <p className="text-[13px] text-[var(--ink-muted)] mt-1.5 leading-relaxed">
-              {b.desc}
+              {benefit.desc}
             </p>
           </motion.div>
         ))}

@@ -4,8 +4,11 @@ import { ArrowRight, ShieldCheck } from "lucide-react";
 import type { ReactElement } from "react";
 
 import { DarkPanel } from "./DarkPanel";
+import { useAuth } from "../../context/AuthContext";
 
 export function CTASection(): ReactElement {
+  const { user } = useAuth();
+
   return (
     <section
       className="px-3 sm:px-6 mt-28 sm:mt-36"
@@ -56,8 +59,9 @@ export function CTASection(): ReactElement {
           transition={{ duration: 0.6, delay: 0.1 }}
           className="text-white/80 text-base sm:text-lg mt-5 max-w-xl mx-auto leading-relaxed"
         >
-          Upload your resume now. Get your ATS score, fixable issues, and AI rewrites
-          in under 15 seconds.
+          Upload your resume now. Get your ATS score, match it to any job,
+          write a tailored cover letter, and rehearse the interview — all in
+          one workspace.
         </motion.p>
 
         <motion.div
@@ -68,23 +72,27 @@ export function CTASection(): ReactElement {
           className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3"
         >
           <Link
-            to="/register"
+            to={user ? "/dashboard" : "/register"}
             className="group relative inline-flex items-center gap-2 h-12 px-6 rounded-full font-semibold text-[14px] text-ink shadow-[0_10px_30px_-10px_rgba(0,0,0,0.35)] hover:shadow-[0_14px_36px_-10px_rgba(0,0,0,0.45)] active:scale-[0.98] transition-all"
             style={{ background: "#FFFFFF" }}
           >
-            <span className="relative">Start free ATS analysis</span>
+            <span className="relative">
+              {user ? "Open your dashboard" : "Start free ATS analysis"}
+            </span>
             <ArrowRight
               size={15}
               className="relative group-hover:translate-x-0.5 transition-transform"
             />
           </Link>
 
-          <Link
-            to="/login"
-            className="inline-flex items-center gap-2 h-12 px-5 rounded-full font-medium text-[14px] text-ink bg-white border border-white/70 hover:bg-[#EFF6FF] transition-colors"
-          >
-            I already have an account
-          </Link>
+          {!user && (
+            <Link
+              to="/login"
+              className="inline-flex items-center gap-2 h-12 px-5 rounded-full font-medium text-[14px] text-ink bg-white border border-white/70 hover:bg-[#EFF6FF] transition-colors"
+            >
+              I already have an account
+            </Link>
+          )}
         </motion.div>
 
         <motion.div
