@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
-import { useNavigate, Link, Navigate } from "react-router-dom";
+import { useNavigate, Link, Navigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowRight, Loader2, Mail, Lock } from "lucide-react";
 
@@ -10,8 +10,10 @@ import {
   AuthPrimaryButton,
   AuthErrorBanner,
 } from "../components/auth/AuthShell";
+import { SocialAuthButtons } from "../components/auth/SocialAuthButtons";
 import AILogo from "../components/layout/AILogo";
 import { useAuth } from "../context/AuthContext";
+import { oauthErrorMessage } from "../lib/oauth";
 
 interface LoginForm {
   email: string;
@@ -29,8 +31,11 @@ function messageFrom(error: unknown, fallback: string): string {
 export default function Login(): ReactElement {
   const { login, user } = useAuth();
   const nav = useNavigate();
+  const [searchParams] = useSearchParams();
   const [form, setForm] = useState<LoginForm>({ email: "", password: "" });
-  const [err, setErr] = useState("");
+  const [err, setErr] = useState<string>(() =>
+    oauthErrorMessage(searchParams.get("error"), searchParams.get("provider"))
+  );
   const [loading, setLoading] = useState(false);
 
   if (user) {
@@ -105,12 +110,12 @@ export default function Login(): ReactElement {
             placeholder="••••••••"
             icon={Lock}
             extra={
-              <button
-                type="button"
+              <Link
+                to="/forgot-password"
                 className="text-xs text-[var(--accent)] font-semibold hover:text-[var(--accent-hover)] hover:underline"
               >
-                Forgot?
-              </button>
+                Forgot password?
+              </Link>
             }
           />
 
@@ -131,6 +136,8 @@ export default function Login(): ReactElement {
             </AuthPrimaryButton>
           </div>
         </form>
+
+        <SocialAuthButtons disabled={loading} />
 
         <div className="text-sm text-[var(--ink-muted)] text-center mt-8">
           Don't have an account?{" "}

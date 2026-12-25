@@ -1,11 +1,15 @@
-import { apiClient } from "./client";
+import { apiBaseUrl, apiClient } from "./client";
 import type {
   AuthResponse,
   ChangePasswordPayload,
+  ForgotPasswordPayload,
   LoginCredentials,
   MessageResponse,
+  OAuthExchangePayload,
+  OAuthProvider,
   ProfileUpdatePayload,
   RegisterCredentials,
+  ResetPasswordPayload,
 } from "../types/auth";
 
 export const authApi = {
@@ -22,6 +26,26 @@ export const authApi = {
     apiClient
       .post<AuthResponse>("/auth/refresh", {}, { skipAuthRefresh: true })
       .then((res) => res.data),
+
+  forgotPassword: async (data: ForgotPasswordPayload): Promise<void> => {
+    await apiClient.post<MessageResponse>("/auth/forgot-password", data);
+  },
+
+  resetPassword: async (data: ResetPasswordPayload): Promise<void> => {
+    await apiClient.post<MessageResponse>("/auth/reset-password", data);
+  },
+
+  exchangeOAuthCode: (data: OAuthExchangePayload): Promise<AuthResponse> =>
+    apiClient
+      .post<AuthResponse>("/auth/oauth/exchange", data, {
+        skipAuthRefresh: true,
+      })
+      .then((res) => res.data),
+
+  startOAuth: (provider: OAuthProvider): void => {
+    const baseUrl = apiBaseUrl.replace(/\/+$/, "");
+    window.location.assign(`${baseUrl}/auth/${provider}`);
+  },
 
   updateProfile: (data: ProfileUpdatePayload): Promise<AuthResponse> =>
     apiClient.patch<AuthResponse>("/auth/me", data).then((res) => res.data),

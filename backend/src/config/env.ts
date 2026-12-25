@@ -26,6 +26,7 @@ interface AppConfig {
   gmailClientSecret: string;
   gmailRefreshToken: string;
   gmailUser: string;
+  mailFrom: string;
   uploadDir: string;
   maxUploadMb: number;
   geminiApiKey: string;
@@ -144,6 +145,11 @@ const env: AppConfig = {
     process.env.GMAIL_CLIENT_SECRET || process.env.GOOGLE_CLIENT_SECRET || "",
   gmailRefreshToken: process.env.GMAIL_REFRESH_TOKEN || "",
   gmailUser: process.env.GMAIL_USER || process.env.GOOGLE_USER || "",
+  mailFrom:
+    process.env.MAIL_FROM ||
+    process.env.GMAIL_USER ||
+    process.env.GOOGLE_USER ||
+    "",
   uploadDir,
   maxUploadMb,
   geminiApiKey: process.env.GEMINI_API_KEY || "",

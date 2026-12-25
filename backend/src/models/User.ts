@@ -15,6 +15,8 @@ export interface UserDocument {
   googleId?: string;
   githubId?: string;
   emailVerified: boolean;
+  resetPasswordTokenHash?: string;
+  resetPasswordExpiresAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -42,12 +44,15 @@ const userSchema = new Schema<UserDocument>(
     googleId: { type: String },
     githubId: { type: String },
     emailVerified: { type: Boolean, default: false },
+    resetPasswordTokenHash: { type: String, select: false },
+    resetPasswordExpiresAt: { type: Date, select: false },
   },
   { timestamps: true }
 );
 
 userSchema.index({ googleId: 1 }, { unique: true, sparse: true });
 userSchema.index({ githubId: 1 }, { unique: true, sparse: true });
+userSchema.index({ resetPasswordTokenHash: 1 }, { sparse: true });
 
 export const User: Model<UserDocument> =
   mongoose.models.User ||
