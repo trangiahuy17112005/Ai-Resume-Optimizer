@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, Navigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowRight, Loader2, Mail, Lock } from "lucide-react";
 
@@ -27,11 +27,15 @@ function messageFrom(error: unknown, fallback: string): string {
 }
 
 export default function Login(): ReactElement {
-  const { login } = useAuth();
+  const { login, user } = useAuth();
   const nav = useNavigate();
   const [form, setForm] = useState<LoginForm>({ email: "", password: "" });
   const [err, setErr] = useState("");
   const [loading, setLoading] = useState(false);
+
+  if (user) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
@@ -58,8 +62,15 @@ export default function Login(): ReactElement {
         transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
       >
         <div className="mb-12">
-          <Link to="/" aria-label="Back to home" className="inline-flex">
+          <Link
+            to="/"
+            aria-label="CV Anta home"
+            className="inline-flex items-center gap-2.5"
+          >
             <AILogo />
+            <span className="font-display text-[18px] font-semibold tracking-tight text-[var(--ink)]">
+              CV Anta
+            </span>
           </Link>
         </div>
 
