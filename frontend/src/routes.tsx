@@ -15,6 +15,9 @@ const Resumes = lazy(() => import("./pages/Resumes"));
 const Versions = lazy(() => import("./pages/Versions"));
 const Settings = lazy(() => import("./pages/Settings"));
 const ResumeDetailPage = lazy(() => import("./pages/ResumeDetail"));
+const AtsMatch = lazy(() => import("./pages/AtsMatch"));
+const CoverLetters = lazy(() => import("./pages/CoverLetters"));
+const Interview = lazy(() => import("./pages/Interview"));
 
 // Loading fallback displayed while a page is being loaded
 function PageLoading() {
@@ -62,6 +65,9 @@ const routes = [
       { path: "insights", element: withSuspense(<Insights />) },
       { path: "settings", element: withSuspense(<Settings />) },
       { path: "resumes/:id/export", element: withSuspense(<ExportPage />) },
+      { path: "ats-match", element: withSuspense(<AtsMatch />) },
+      { path: "cover-letters", element: withSuspense(<CoverLetters />) },
+      { path: "interview", element: withSuspense(<Interview />) },
     ],
   },
   { path: "*", element: <Navigate to="/" replace /> },

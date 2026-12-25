@@ -5,6 +5,9 @@ import {
   BarChart3,
   Layers,
   History,
+  Target,
+  Mail,
+  Bot,
   Settings,
   LogOut,
 } from "lucide-react";
@@ -37,8 +40,11 @@ interface ActionRowProps {
 const NAV: NavEntry[] = [
   { to: "/dashboard", icon: LayoutGrid, label: "Dashboard" },
   { to: "/resumes", icon: FileText, label: "Resumes" },
-  { to: "/insights", icon: BarChart3, label: "Insights" },
   { to: "/versions", icon: Layers, label: "Versions" },
+  { to: "/ats-match", icon: Target, label: "ATS Match" },
+  { to: "/cover-letters", icon: Mail, label: "Cover Letter" },
+  { to: "/interview", icon: Bot, label: "Interview" },
+  { to: "/insights", icon: BarChart3, label: "Insights" },
   { to: "/history", icon: History, label: "History" },
 ];
 
@@ -123,7 +129,7 @@ export function Sidebar(): ReactElement {
       className={cn(
         "group/sidebar hidden md:flex shrink-0 h-[calc(100vh-32px)] sticky top-4 ml-4",
         "flex-col items-center justify-between py-5 rounded-3xl",
-        "bg-[var(--surface)] border border-[var(--border)] shadow-card overflow-hidden",
+        "bg-[var(--surface)] border border-[var(--border)] shadow-card overflow-y-auto overflow-x-hidden",
         "w-[88px] hover:w-[248px]",
         "transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
       )}
@@ -148,7 +154,7 @@ export function Sidebar(): ReactElement {
               "group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:delay-100"
             )}
           >
-            Roaster
+            CV Anta
           </span>
         </Link>
 
