@@ -3,9 +3,13 @@ import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Bell,
-  Upload,
+  Bot,
+  Download,
+  Mail,
   Sparkles,
   PenLine,
+  Target,
+  Upload,
   History as HistoryIcon,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -28,12 +32,20 @@ const ICONS: ActivityIconMap = {
   upload: Upload,
   analyze: Sparkles,
   rewrite: PenLine,
+  export: Download,
+  match: Target,
+  cover_letter: Mail,
+  interview: Bot,
 };
 
 const ICON_TONE: ActivityToneMap = {
   upload: "bg-[var(--surface-2)] text-[var(--ink-muted)]",
   analyze: "bg-[var(--accent-soft)] text-[var(--accent-strong)]",
-  rewrite: "bg-[#FBEFD9] text-[var(--warning)]",
+  rewrite: "bg-[var(--warning-soft)] text-[var(--warning)]",
+  export: "bg-[var(--surface-2)] text-[var(--ink-muted)]",
+  match: "bg-[var(--accent-soft)] text-[var(--accent-strong)]",
+  cover_letter: "bg-[var(--success-soft)] text-[var(--success)]",
+  interview: "bg-[var(--ink)] text-[var(--bg)]",
 };
 
 const LAST_SEEN_KEY = "arr-notif-last-seen";
@@ -136,7 +148,8 @@ export function NotificationsPopover(): ReactElement {
                     Nothing here yet
                   </div>
                   <div className="text-xs text-[var(--ink-muted)] mt-1">
-                    Uploads, analyses, and rewrites will show up here.
+                    Uploads, analyses, rewrites, matches, cover letters, and
+                    interviews will show up here.
                   </div>
                 </div>
               )) : ((

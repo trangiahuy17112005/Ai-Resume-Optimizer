@@ -26,6 +26,10 @@ export interface HistoryTotals {
   upload: number;
   analyze: number;
   rewrite: number;
+  export: number;
+  match: number;
+  cover_letter: number;
+  interview: number;
 }
 
 export interface HistoryData {
@@ -93,6 +97,11 @@ export async function getHistory(userId: string): Promise<HistoryData> {
       upload: events.filter((event) => event.type === "upload").length,
       analyze: events.filter((event) => event.type === "analyze").length,
       rewrite: events.filter((event) => event.type === "rewrite").length,
+      export: events.filter((event) => event.type === "export").length,
+      match: events.filter((event) => event.type === "match").length,
+      cover_letter: events.filter((event) => event.type === "cover_letter")
+        .length,
+      interview: events.filter((event) => event.type === "interview").length,
     },
   };
 }

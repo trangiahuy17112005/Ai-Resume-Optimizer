@@ -63,6 +63,12 @@ interface ScopedEmptyStateProps {
   action?: ReactNode;
 }
 
+interface SingleScoreTrendProps {
+  score: number;
+  resumeTitle: string;
+  at: Date;
+}
+
 const SEV_TONE: { low: BadgeTone; medium: BadgeTone; high: BadgeTone } = {
   low: "neutral",
   medium: "warning",
@@ -154,6 +160,12 @@ export default function Insights(): ReactElement {
                 Go to resumes
               </Button>
             }
+          />
+        ) : data.scoreTrend.length === 1 ? (
+          <SingleScoreTrend
+            score={trend[0].score}
+            resumeTitle={trend[0].resumeTitle}
+            at={trend[0].at}
           />
         ) : (
           <div className="h-[240px] -mx-2">
@@ -454,6 +466,80 @@ function ScoreTooltip({
       <div className="text-[var(--ink-muted)]">{title}</div>
       <div className="font-display tabular text-base font-semibold mt-0.5">
         {point.value} / 100
+      </div>
+    </div>
+  );
+}
+
+function formatTrendDate(at: Date): string {
+  const date = new Date(at);
+
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+
+  return date.toLocaleDateString();
+}
+
+function SingleScoreTrend({
+  score,
+  resumeTitle,
+  at,
+}: SingleScoreTrendProps): ReactElement {
+  const trimmedTitle = resumeTitle.trim();
+  const displayTitle = trimmedTitle.length > 0 ? trimmedTitle : "Resume";
+  const dateLabel = formatTrendDate(at);
+  const safeScore = Math.max(0, Math.min(100, score));
+
+  return (
+    <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-5 sm:p-6">
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div className="relative h-14 w-14 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-strong)] flex items-center justify-center shrink-0">
+            <TrendingUp size={22} />
+            <span className="absolute -bottom-1.5 -right-1.5 inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[var(--accent)] px-1.5 text-[11px] font-semibold text-white ring-2 ring-[var(--surface-2)]">
+              #1
+            </span>
+          </div>
+          <div className="min-w-0">
+            <div className="text-xs text-[var(--ink-muted)]">
+              Latest analysis
+            </div>
+            <div
+              className="mt-0.5 text-sm font-semibold text-[var(--ink)] truncate"
+              title={displayTitle}
+            >
+              {displayTitle}
+            </div>
+            {dateLabel.length > 0 && (
+              <div className="mt-0.5 text-xs text-[var(--ink-muted)]">
+                {dateLabel}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="flex items-baseline gap-1.5 shrink-0">
+          <span className="font-display tabular text-4xl font-semibold leading-none tracking-tight text-[var(--accent-strong)]">
+            {score}
+          </span>
+          <span className="text-sm text-[var(--ink-muted)]">/ 100</span>
+        </div>
+      </div>
+
+      <div
+        className="relative mt-5 h-2 rounded-full bg-[var(--surface)] border border-[var(--border)] overflow-hidden"
+        aria-hidden="true"
+      >
+        <div
+          className="h-full rounded-full bg-[var(--accent)]"
+          style={{ width: `${safeScore}%` }}
+        />
+      </div>
+
+      <div className="mt-4 flex items-center gap-2 border-t border-[var(--border)] pt-3 text-xs text-[var(--ink-muted)]">
+        <TrendingUp size={14} className="shrink-0" />
+        <span>Run another analysis to see your score trend.</span>
       </div>
     </div>
   );

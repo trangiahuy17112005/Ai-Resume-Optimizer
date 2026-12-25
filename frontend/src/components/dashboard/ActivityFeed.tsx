@@ -1,9 +1,12 @@
 import {
-  Upload,
-  FileSearch,
-  PenLine,
+  Bot,
   CheckCircle2,
   FileDown,
+  FileSearch,
+  Mail,
+  PenLine,
+  Target,
+  Upload,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ReactElement } from "react";
@@ -24,6 +27,9 @@ interface IconMap {
   rewrite: LucideIcon;
   complete: LucideIcon;
   export: LucideIcon;
+  match: LucideIcon;
+  cover_letter: LucideIcon;
+  interview: LucideIcon;
 }
 
 interface ToneMap {
@@ -32,6 +38,9 @@ interface ToneMap {
   rewrite: "warning";
   complete: "success";
   export: "neutral";
+  match: "accent";
+  cover_letter: "success";
+  interview: "ink";
 }
 
 interface ActivityFeedProps {
@@ -44,6 +53,9 @@ const ICONS: IconMap = {
   rewrite: PenLine,
   complete: CheckCircle2,
   export: FileDown,
+  match: Target,
+  cover_letter: Mail,
+  interview: Bot,
 };
 
 const TONES: ToneMap = {
@@ -52,6 +64,9 @@ const TONES: ToneMap = {
   rewrite: "warning",
   complete: "success",
   export: "neutral",
+  match: "accent",
+  cover_letter: "success",
+  interview: "ink",
 };
 
 export function ActivityFeed({ items }: ActivityFeedProps): ReactElement {

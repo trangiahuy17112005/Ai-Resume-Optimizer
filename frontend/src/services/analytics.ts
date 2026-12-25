@@ -33,7 +33,14 @@ export interface VersionItem {
 
 export interface ActivityItem {
   id: string;
-  type: "analyze" | "rewrite" | "upload" | "export";
+  type:
+    | "analyze"
+    | "rewrite"
+    | "upload"
+    | "export"
+    | "match"
+    | "cover_letter"
+    | "interview";
   title: string;
   subtitle: string;
   label: string;
@@ -46,6 +53,10 @@ export interface HistoryTotals {
   upload: number;
   analyze: number;
   rewrite: number;
+  export: number;
+  match: number;
+  cover_letter: number;
+  interview: number;
 }
 
 export interface HistoryData {
