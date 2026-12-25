@@ -1,6 +1,13 @@
 import mongoose, { Schema, type Model } from "mongoose";
 
-export type ActivityType = "upload" | "analyze" | "rewrite" | "export";
+export type ActivityType =
+  | "upload"
+  | "analyze"
+  | "rewrite"
+  | "export"
+  | "match"
+  | "cover_letter"
+  | "interview";
 
 export interface ActivityLogDocument {
   _id: mongoose.Types.ObjectId;
@@ -24,7 +31,15 @@ const activityLogSchema = new Schema<ActivityLogDocument>(
     },
     type: {
       type: String,
-      enum: ["upload", "analyze", "rewrite", "export"],
+      enum: [
+        "upload",
+        "analyze",
+        "rewrite",
+        "export",
+        "match",
+        "cover_letter",
+        "interview",
+      ],
       required: true,
     },
     title: { type: String, required: true, trim: true, maxlength: 300 },

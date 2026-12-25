@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-import { ActivityLog } from "../models/ActivityLog";
+import { ActivityLog, type ActivityType } from "../models/ActivityLog";
 import { Resume } from "../models/Resume";
 import { ResumeAnalysis } from "../models/ResumeAnalysis";
 import { ResumeVersion } from "../models/ResumeVersion";
@@ -19,7 +19,7 @@ export interface ScoreItem {
 
 export interface ActivityItem {
   id: string;
-  type: "analyze" | "rewrite" | "upload" | "export";
+  type: ActivityType;
   title: string;
   subtitle: string;
   label: string;
@@ -169,7 +169,7 @@ async function buildScoreSeries(
 // Serialize one activity log entry for the dashboard feed.
 function serializeActivity(entry: {
   _id: mongoose.Types.ObjectId;
-  type: "analyze" | "rewrite" | "upload" | "export";
+  type: ActivityType;
   title: string;
   subtitle: string;
   label: string;
