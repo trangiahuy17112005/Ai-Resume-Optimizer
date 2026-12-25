@@ -89,7 +89,7 @@ function Footer({ subtitle, version }: FooterProps): ReactElement {
     <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
       <div className="flex items-center gap-2">
         <span className="text-[11px] font-medium text-gray-700">
-          {subtitle || "Resume Roaster"}
+          {subtitle || "CV Anta"}
         </span>
       </div>
       {version && (
@@ -138,7 +138,7 @@ function AtsScoreCard(): ReactElement {
         />
       </div>
 
-      <Footer subtitle="Resume Roaster" version="V3 of 3" />
+      <Footer subtitle="CV Anta" version="V3 of 3" />
     </PreviewCard>
   );
 }

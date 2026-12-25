@@ -152,7 +152,7 @@ function BrandPanel({ headline, subhead }: BrandPanelProps): ReactElement {
         >
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/8 border border-white/10 backdrop-blur-md">
             <span className="text-[11px] tracking-wide text-white/80 uppercase font-semibold">
-              AI Resume Roaster
+              CV Anta
             </span>
           </div>
 
