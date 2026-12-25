@@ -21,12 +21,12 @@ export function Topbar({ onOpenPalette }: TopbarProps): ReactElement {
     /Mac|iPhone|iPad/i.test(navigator.platform);
 
   return (
-    <header className="flex items-start justify-between gap-6 mb-8">
+    <header className="flex items-start justify-between gap-6 mb-4">
       <div>
-        <h1 className="font-display text-[clamp(28px,3vw,38px)] font-semibold leading-tight text-[var(--ink)]">
+        <h1 className="font-display text-[clamp(22px,2.4vw,30px)] font-semibold leading-tight text-[var(--ink)]">
           Hello, {firstName}.
         </h1>
-        <p className="text-sm text-[var(--ink-muted)] mt-1">
+        <p className="text-sm text-[var(--ink-muted)] mt-0.5">
           Sharpen your resume with calm, focused AI insights.
         </p>
       </div>
