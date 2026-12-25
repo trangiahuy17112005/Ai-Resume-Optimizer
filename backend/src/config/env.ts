@@ -14,6 +14,18 @@ interface AppConfig {
   cookieName: string;
   refreshCookieName: string;
   clientOrigins: string[];
+  frontendUrl: string;
+  backendUrl: string;
+  googleOAuthClientId: string;
+  googleOAuthClientSecret: string;
+  googleCallbackUrl: string;
+  githubClientId: string;
+  githubClientSecret: string;
+  githubCallbackUrl: string;
+  gmailClientId: string;
+  gmailClientSecret: string;
+  gmailRefreshToken: string;
+  gmailUser: string;
   uploadDir: string;
   maxUploadMb: number;
   geminiApiKey: string;
@@ -69,11 +81,12 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
-const isProd = process.env.NODE_ENV === "production";
+const nodeEnv = process.env.NODE_ENV || "development";
+const isProd = nodeEnv === "production";
+const port = Number(process.env.PORT) || 5000;
 const jwtSecret = getEnv("JWT_SECRET");
 const refreshTokenSecret =
-  process.env.REFRESH_TOKEN_SECRET ||
-  (isProd ? "" : jwtSecret);
+  process.env.REFRESH_TOKEN_SECRET || (isProd ? "" : jwtSecret);
 
 if (!refreshTokenSecret) {
   console.error("Missing required env var in production: REFRESH_TOKEN_SECRET");
@@ -87,10 +100,29 @@ const uploadDir = path.resolve(
   "../..",
   process.env.UPLOAD_DIR || "uploads/resumes"
 );
+const clientOrigins = (process.env.CLIENT_ORIGIN || "http://localhost:5173,http://localhost:5174")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter((origin) => origin.length > 0);
+const frontendUrl = (
+  process.env.FRONTEND_URL ||
+  clientOrigins[0] ||
+  "http://localhost:5173"
+).replace(/\/+$/, "");
+const backendUrl = (
+  process.env.BACKEND_URL ||
+  (isProd ? "" : `http://localhost:${port}`)
+).replace(/\/+$/, "");
+const googleCallbackUrl =
+  process.env.GOOGLE_CALLBACK_URL ||
+  (backendUrl ? `${backendUrl}/api/auth/google/callback` : "");
+const githubCallbackUrl =
+  process.env.GITHUB_CALLBACK_URL ||
+  (backendUrl ? `${backendUrl}/api/auth/github/callback` : "");
 
 const env: AppConfig = {
-  nodeEnv: process.env.NODE_ENV || "development",
-  port: Number(process.env.PORT) || 5000,
+  nodeEnv,
+  port,
   mongoUri: getEnv("MONGO_URI"),
   jwtSecret,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || "15m",
@@ -98,10 +130,20 @@ const env: AppConfig = {
   refreshTokenTtlDays,
   cookieName: process.env.COOKIE_NAME || "arr_token",
   refreshCookieName: process.env.REFRESH_COOKIE_NAME || "arr_refresh",
-  clientOrigins: (process.env.CLIENT_ORIGIN || "http://localhost:5173,http://localhost:5174")
-    .split(",")
-    .map((origin) => origin.trim())
-    .filter((origin) => origin.length > 0),
+  clientOrigins,
+  frontendUrl,
+  backendUrl,
+  googleOAuthClientId: process.env.GOOGLE_CLIENT_ID || "",
+  googleOAuthClientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
+  googleCallbackUrl,
+  githubClientId: process.env.GITHUB_CLIENT_ID || "",
+  githubClientSecret: process.env.GITHUB_CLIENT_SECRET || "",
+  githubCallbackUrl,
+  gmailClientId: process.env.GMAIL_CLIENT_ID || process.env.GOOGLE_CLIENT_ID || "",
+  gmailClientSecret:
+    process.env.GMAIL_CLIENT_SECRET || process.env.GOOGLE_CLIENT_SECRET || "",
+  gmailRefreshToken: process.env.GMAIL_REFRESH_TOKEN || "",
+  gmailUser: process.env.GMAIL_USER || process.env.GOOGLE_USER || "",
   uploadDir,
   maxUploadMb,
   geminiApiKey: process.env.GEMINI_API_KEY || "",
