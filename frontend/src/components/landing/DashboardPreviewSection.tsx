@@ -1,5 +1,11 @@
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
+  BarChart3,
+  Bot,
+  History,
+  Mail,
+  Target,
   TrendingUp,
   ArrowRight,
   AlertCircle,
@@ -14,6 +20,20 @@ import type { ReactElement, ReactNode } from "react";
 import { SectionHeader } from "./FeaturesSection";
 
 const SERIES = [42, 51, 58, 67, 74, 81, 86];
+
+interface SuiteToolLink {
+  label: string;
+  to: string;
+  icon: LucideIcon;
+}
+
+const SUITE_TOOL_LINKS: SuiteToolLink[] = [
+  { label: "ATS Match", to: "/ats-match", icon: Target },
+  { label: "Cover Letter", to: "/cover-letters", icon: Mail },
+  { label: "Mock Interview", to: "/interview", icon: Bot },
+  { label: "Insights", to: "/insights", icon: BarChart3 },
+  { label: "History", to: "/history", icon: History },
+];
 
 interface PreviewCardProps {
   className?: string;
@@ -38,8 +58,8 @@ export function DashboardPreviewSection(): ReactElement {
     >
       <SectionHeader
         eyebrow="Inside the product"
-        title={<>Every metric you'd ask for. None you wouldn't.</>}
-        sub="A real glimpse at the dashboard you'll be using in two minutes."
+        title={<>Your whole job search, one calm workspace.</>}
+        sub="A real glimpse at the dashboard — scores, versions, rewrites, and every AI tool one click away."
       />
 
       <div className="mt-12 p-4 sm:p-8 lg:p-10 rounded-[32px] bg-[var(--surface)] border border-[var(--border)] shadow-[0_30px_80px_-40px_rgba(15,23,42,0.35)]">
@@ -227,6 +247,34 @@ export function DashboardPreviewSection(): ReactElement {
               </div>
             </div>
           </PreviewCard>
+        </div>
+
+        <div className="mt-5 pt-5 border-t border-[var(--border)]">
+          <div className="text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)] font-semibold mb-3">
+            More tools in your workspace
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+            {SUITE_TOOL_LINKS.map((tool) => {
+              const Icon = tool.icon;
+
+              return (
+                <Link
+                  key={tool.to}
+                  to={tool.to}
+                  className="group flex items-center gap-2.5 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] px-3 py-2.5 text-[12px] font-semibold text-[var(--ink)] hover:border-[var(--accent)]/50 hover:bg-[var(--accent-soft)] transition-colors"
+                >
+                  <span className="h-7 w-7 rounded-lg bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center text-[var(--accent-strong)] shrink-0">
+                    <Icon size={13} />
+                  </span>
+                  <span className="truncate">{tool.label}</span>
+                  <ArrowRight
+                    size={12}
+                    className="ml-auto text-[var(--ink-muted)] group-hover:text-[var(--accent-strong)] transition-colors shrink-0"
+                  />
+                </Link>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>
