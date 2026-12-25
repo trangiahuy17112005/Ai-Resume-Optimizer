@@ -47,7 +47,8 @@ function LinkedinIcon(props: SVGProps<SVGSVGElement>): ReactElement {
 
 interface FooterLink {
   label: string;
-  href: string;
+  href?: string;
+  to?: string;
 }
 
 interface FooterColumn {
@@ -61,26 +62,27 @@ const COLUMNS: FooterColumn[] = [
     links: [
       { label: "Features", href: "#features" },
       { label: "How it works", href: "#how-it-works" },
-      { label: "Dashboard", href: "#dashboard-preview" },
-      { label: "Pricing", href: "#pricing" },
+      { label: "AI suite", href: "#suite" },
+      { label: "Product preview", href: "#dashboard-preview" },
+      { label: "Testimonials", href: "#testimonials" },
+      { label: "FAQ", href: "#faq" },
     ],
   },
   {
-    title: "Company",
+    title: "Tools",
     links: [
-      { label: "About", href: "#" },
-      { label: "Blog", href: "#" },
-      { label: "Careers", href: "#" },
-      { label: "Press", href: "#" },
+      { label: "ATS Match", to: "/ats-match" },
+      { label: "Cover Letter", to: "/cover-letters" },
+      { label: "Mock Interview", to: "/interview" },
+      { label: "Insights", to: "/insights" },
     ],
   },
   {
-    title: "Resources",
+    title: "Account",
     links: [
-      { label: "Resume templates", href: "#" },
-      { label: "ATS guide", href: "#" },
-      { label: "Changelog", href: "#" },
-      { label: "Support", href: "#" },
+      { label: "Sign in", to: "/login" },
+      { label: "Create account", to: "/register" },
+      { label: "Dashboard", to: "/dashboard" },
     ],
   },
   {
@@ -94,6 +96,9 @@ const COLUMNS: FooterColumn[] = [
   },
 ];
 
+const LINK_CLASS =
+  "text-[13px] text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors";
+
 export function Footer(): ReactElement {
   return (
     <footer
@@ -106,18 +111,19 @@ export function Footer(): ReactElement {
             <Link to="/" className="flex items-center gap-2.5">
               <AILogo />
               <span className="font-display text-[16px] font-semibold tracking-tight text-[var(--ink)]">
-                Resume Roaster
+                CV Anta
               </span>
             </Link>
             <p className="text-[13px] text-[var(--ink-muted)] mt-4 max-w-xs leading-relaxed">
-              AI-powered ATS scoring and resume rewrites — built for engineers
-              who'd rather ship than polish.
+              Your AI career workspace — ATS scoring, resume rewrites, job
+              matching, cover letters, and interview prep in one place.
             </p>
             <div className="flex items-center gap-2 mt-5">
-              {[GithubIcon, TwitterIcon, LinkedinIcon].map((Icon, i) => (
+              {[GithubIcon, TwitterIcon, LinkedinIcon].map((Icon, index) => (
                 <a
-                  key={i}
+                  key={index}
                   href="#"
+                  aria-label="Social link"
                   className="h-8 w-8 rounded-full bg-[var(--surface-2)] hover:bg-[var(--accent-soft)] text-[var(--ink-muted)] hover:text-[var(--accent-strong)] flex items-center justify-center transition-colors"
                 >
                   <Icon />
@@ -126,20 +132,23 @@ export function Footer(): ReactElement {
             </div>
           </div>
 
-          {COLUMNS.map((col) => (
-            <div key={col.title}>
+          {COLUMNS.map((column) => (
+            <div key={column.title}>
               <div className="text-[11px] uppercase tracking-[0.12em] text-[var(--ink)] font-semibold mb-4">
-                {col.title}
+                {column.title}
               </div>
               <ul className="space-y-2.5">
-                {col.links.map((l) => (
-                  <li key={l.label}>
-                    <a
-                      href={l.href}
-                      className="text-[13px] text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors"
-                    >
-                      {l.label}
-                    </a>
+                {column.links.map((link) => (
+                  <li key={link.label}>
+                    {link.to ? (
+                      <Link to={link.to} className={LINK_CLASS}>
+                        {link.label}
+                      </Link>
+                    ) : (
+                      <a href={link.href ? link.href : "#"} className={LINK_CLASS}>
+                        {link.label}
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -148,7 +157,7 @@ export function Footer(): ReactElement {
         </div>
 
         <div className="mt-10 pt-6 border-t border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px] text-[var(--ink-muted)]">
-          <div>© 2026 Resume Roaster. All rights reserved.</div>
+          <div>© 2026 CV Anta. All rights reserved.</div>
           <div className="flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
             All systems operational
