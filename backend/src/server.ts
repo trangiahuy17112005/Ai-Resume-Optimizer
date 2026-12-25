@@ -9,10 +9,13 @@ import { connectDB } from "./config/db";
 import { notFound, errorHandler } from "./middleware/errorHandler";
 import { verifyOrigin } from "./middleware/originGuard";
 import authRouter from "./routes/auth";
+import atsRouter from "./routes/ats";
+import coverLettersRouter from "./routes/coverLetters";
 import dashboardRouter from "./routes/dashboard";
 import healthRouter from "./routes/health";
 import historyRouter from "./routes/history";
 import insightsRouter from "./routes/insights";
+import interviewsRouter from "./routes/interviews";
 import resumesRouter from "./routes/resumes";
 import versionsRouter from "./routes/versions";
 
@@ -39,6 +42,9 @@ app.use("/api/versions", versionsRouter);
 app.use("/api/history", historyRouter);
 app.use("/api/dashboard", dashboardRouter);
 app.use("/api/insights", insightsRouter);
+app.use("/api/ats", atsRouter);
+app.use("/api/cover-letters", coverLettersRouter);
+app.use("/api/interviews", interviewsRouter);
 
 app.use(notFound);
 app.use(errorHandler);
