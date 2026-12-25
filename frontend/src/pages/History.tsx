@@ -2,11 +2,14 @@ import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  History as HistoryIcon,
-  Upload,
   BarChart3,
-  PenLine,
+  Bot,
   Download,
+  History as HistoryIcon,
+  Mail,
+  PenLine,
+  Target,
+  Upload,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -21,7 +24,15 @@ import type { ActivityItem } from "../services/analytics";
 
 type BadgeTone = "neutral" | "accent" | "success" | "warning" | "danger" | "ink";
 
-type HistoryFilter = "all" | "upload" | "analyze" | "rewrite";
+type HistoryFilter =
+  | "all"
+  | "upload"
+  | "analyze"
+  | "rewrite"
+  | "match"
+  | "cover_letter"
+  | "interview"
+  | "export";
 
 interface FilterOption {
   key: HistoryFilter;
@@ -42,6 +53,10 @@ const FILTERS: FilterOption[] = [
   { key: "upload", label: "Uploads", icon: Upload },
   { key: "analyze", label: "Analyses", icon: BarChart3 },
   { key: "rewrite", label: "Rewrites", icon: PenLine },
+  { key: "match", label: "ATS Match", icon: Target },
+  { key: "cover_letter", label: "Cover Letters", icon: Mail },
+  { key: "interview", label: "Interviews", icon: Bot },
+  { key: "export", label: "Exports", icon: Download },
 ];
 
 const ICONS: IconMap = {
@@ -49,6 +64,9 @@ const ICONS: IconMap = {
   analyze: BarChart3,
   rewrite: PenLine,
   export: Download,
+  match: Target,
+  cover_letter: Mail,
+  interview: Bot,
 };
 
 const TONES: ToneMap = {
@@ -56,7 +74,19 @@ const TONES: ToneMap = {
   analyze: "accent",
   rewrite: "warning",
   export: "success",
+  match: "accent",
+  cover_letter: "success",
+  interview: "ink",
 };
+
+// Route each activity type to the place where the user can continue it.
+function eventRoute(event: ActivityItem): string | null {
+  if (event.type === "match") return "/ats-match";
+  if (event.type === "cover_letter") return "/cover-letters";
+  if (event.type === "interview") return "/interview";
+  if (event.resumeId) return `/resumes/${event.resumeId}`;
+  return null;
+}
 
 function dayKey(date: string | Date): string {
   const d = new Date(date);
@@ -124,10 +154,10 @@ export default function History(): ReactElement {
     <div className="space-y-6">
       <PageHeader
         title="History"
-        description="Everything you've done across your resumes, in time order."
+        description="Everything you've done across resumes, matches, cover letters, and interviews, in time order."
       />
 
-      <div className="inline-flex items-center gap-1 bg-[var(--surface)] border border-[var(--border)] p-1 rounded-full shadow-card">
+      <div className="flex w-fit max-w-full flex-wrap items-center gap-1 bg-[var(--surface)] border border-[var(--border)] p-1 rounded-[22px] shadow-card">
         {FILTERS.map((option) => {
           const Icon = option.icon;
           const isActive = filter === option.key;
@@ -137,7 +167,7 @@ export default function History(): ReactElement {
               key={option.key}
               onClick={() => setFilter(option.key)}
               className={cn(
-                "h-9 px-3.5 text-xs font-medium rounded-full transition-colors inline-flex items-center gap-1.5",
+                "h-9 px-3.5 text-xs font-medium rounded-full transition-colors inline-flex items-center gap-1.5 whitespace-nowrap",
                 isActive
                   ? "bg-blue-600 text-white"
                   : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
@@ -156,7 +186,7 @@ export default function History(): ReactElement {
           title="No activity yet"
           description={
             filter === "all"
-              ? "Once you upload, analyze, rewrite, or export a resume, events show up here."
+              ? "Once you upload, analyze, or rewrite a resume — or run an ATS match, cover letter, interview, or export — events show up here."
               : "No events match this filter — try a different one."
           }
         />
@@ -181,7 +211,8 @@ export default function History(): ReactElement {
                     <button
                       key={event.id}
                       onClick={() => {
-                        if (event.resumeId) nav(`/resumes/${event.resumeId}`);
+                        const target = eventRoute(event);
+                        if (target) nav(target);
                       }}
                       className={cn(
                         "w-full text-left flex items-start gap-3 px-5 py-3.5 hover:bg-[var(--surface-2)] transition-colors",
