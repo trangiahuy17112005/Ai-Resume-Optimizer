@@ -49,7 +49,7 @@ export class ApiClientError extends Error {
 }
 
 const configuredApiUrl = import.meta.env.VITE_API_URL;
-const apiBaseUrl: string =
+export const apiBaseUrl: string =
   typeof configuredApiUrl === "string" && configuredApiUrl.length > 0
     ? configuredApiUrl
     : "/api";
@@ -109,7 +109,10 @@ function shouldSkipRefresh(config: InternalAxiosRequestConfig): boolean {
     url.includes("/auth/login") ||
     url.includes("/auth/register") ||
     url.includes("/auth/refresh") ||
-    url.includes("/auth/logout")
+    url.includes("/auth/logout") ||
+    url.includes("/auth/forgot-password") ||
+    url.includes("/auth/reset-password") ||
+    url.includes("/auth/oauth/exchange")
   );
 }
 

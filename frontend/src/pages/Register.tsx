@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent, ReactElement } from "react";
-import { useNavigate, Link, Navigate } from "react-router-dom";
+import { useNavigate, Link, Navigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowRight, Loader2, User, Mail, Lock } from "lucide-react";
 
@@ -10,8 +10,10 @@ import {
   AuthPrimaryButton,
   AuthErrorBanner,
 } from "../components/auth/AuthShell";
+import { SocialAuthButtons } from "../components/auth/SocialAuthButtons";
 import AILogo from "../components/layout/AILogo";
 import { useAuth } from "../context/AuthContext";
+import { oauthErrorMessage } from "../lib/oauth";
 
 interface RegisterForm {
   name: string;
@@ -30,13 +32,32 @@ function messageFrom(error: unknown, fallback: string): string {
 export default function Register(): ReactElement {
   const { register, user } = useAuth();
   const nav = useNavigate();
+  const [searchParams] = useSearchParams();
   const [form, setForm] = useState<RegisterForm>({
     name: "",
     email: "",
     password: "",
   });
-  const [err, setErr] = useState("");
+  const [err, setErr] = useState<string>(() =>
+    oauthErrorMessage(searchParams.get("error"), searchParams.get("provider"))
+  );
   const [loading, setLoading] = useState(false);
+  const [oauthResetKey, setOAuthResetKey] = useState(0);
+
+  // Reset stuck OAuth loading state when the page is restored from bfcache.
+  useEffect(() => {
+    function handlePageShow(event: PageTransitionEvent): void {
+      if (event.persisted) {
+        setOAuthResetKey((value) => value + 1);
+      }
+    }
+
+    window.addEventListener("pageshow", handlePageShow);
+
+    return () => {
+      window.removeEventListener("pageshow", handlePageShow);
+    };
+  }, []);
 
   if (user) {
     return <Navigate to="/dashboard" replace />;
@@ -148,6 +169,8 @@ export default function Register(): ReactElement {
             </AuthPrimaryButton>
           </div>
         </form>
+
+        <SocialAuthButtons key={oauthResetKey} disabled={loading} />
 
         <div className="text-sm text-[var(--ink-muted)] text-center mt-8">
           Already have an account?{" "}

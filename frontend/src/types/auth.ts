@@ -1,4 +1,18 @@
 export type AuthProvider = "local" | "google" | "github";
+export type OAuthProvider = "google" | "github";
+
+export interface ForgotPasswordPayload {
+  email: string;
+}
+
+export interface ResetPasswordPayload {
+  token: string;
+  newPassword: string;
+}
+
+export interface OAuthExchangePayload {
+  code: string;
+}
 
 export interface LoginCredentials {
   email: string;

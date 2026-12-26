@@ -67,6 +67,7 @@ interface AuthContextValue {
   loading: boolean;
   login: (data: LoginCredentials) => Promise<void>;
   register: (data: RegisterCredentials) => Promise<void>;
+  completeOAuth: (code: string) => Promise<void>;
   updateProfile: (data: ProfileUpdatePayload) => Promise<void>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -199,6 +200,19 @@ export function AuthProvider({
     []
   );
 
+  // Complete a Google/GitHub sign-in by exchanging its one-time code
+  const completeOAuth = useCallback(
+    async (code: string): Promise<void> => {
+      const { user: nextUser } = await authApi.exchangeOAuthCode({ code });
+      sessionVersion.current += 1;
+      markSessionEstablished();
+      setSessionHint();
+      setUser(nextUser);
+      setLoading(false);
+    },
+    []
+  );
+
   // Update the current user's profile
   const updateProfile = useCallback(
     async (data: ProfileUpdatePayload): Promise<void> => {
@@ -229,6 +243,7 @@ export function AuthProvider({
         loading,
         login,
         register,
+        completeOAuth,
         logout,
         refresh,
         updateProfile,
