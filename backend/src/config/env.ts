@@ -26,8 +26,13 @@ interface AppConfig {
   gmailClientSecret: string;
   gmailRefreshToken: string;
   gmailUser: string;
+  mailFrom: string;
   uploadDir: string;
   maxUploadMb: number;
+  cloudinaryCloudName: string;
+  cloudinaryApiKey: string;
+  cloudinaryApiSecret: string;
+  cloudinaryFolder: string;
   geminiApiKey: string;
   geminiModel: string;
   geminiFallbackModels: string[];
@@ -73,7 +78,13 @@ function parseTrustProxy(raw: string | undefined): number | false | string {
   return value;
 }
 
-const required: string[] = ["MONGO_URI", "JWT_SECRET"];
+const required: string[] = [
+  "MONGO_URI",
+  "JWT_SECRET",
+  "CLOUDINARY_CLOUD_NAME",
+  "CLOUDINARY_API_KEY",
+  "CLOUDINARY_API_SECRET",
+];
 const missing: string[] = required.filter((key) => !process.env[key]);
 
 if (missing.length > 0) {
@@ -100,6 +111,9 @@ const uploadDir = path.resolve(
   "../..",
   process.env.UPLOAD_DIR || "uploads/resumes"
 );
+const cloudinaryFolder =
+  (process.env.CLOUDINARY_FOLDER || "cv-anta/resumes").trim() ||
+  "cv-anta/resumes";
 const clientOrigins = (process.env.CLIENT_ORIGIN || "http://localhost:5173,http://localhost:5174")
   .split(",")
   .map((origin) => origin.trim())
@@ -144,8 +158,17 @@ const env: AppConfig = {
     process.env.GMAIL_CLIENT_SECRET || process.env.GOOGLE_CLIENT_SECRET || "",
   gmailRefreshToken: process.env.GMAIL_REFRESH_TOKEN || "",
   gmailUser: process.env.GMAIL_USER || process.env.GOOGLE_USER || "",
+  mailFrom:
+    process.env.MAIL_FROM ||
+    process.env.GMAIL_USER ||
+    process.env.GOOGLE_USER ||
+    "",
   uploadDir,
   maxUploadMb,
+  cloudinaryCloudName: getEnv("CLOUDINARY_CLOUD_NAME"),
+  cloudinaryApiKey: getEnv("CLOUDINARY_API_KEY"),
+  cloudinaryApiSecret: getEnv("CLOUDINARY_API_SECRET"),
+  cloudinaryFolder,
   geminiApiKey: process.env.GEMINI_API_KEY || "",
   geminiModel: process.env.GEMINI_MODEL || "gemini-2.5-flash",
   geminiFallbackModels: (process.env.GEMINI_FALLBACK_MODELS || "")

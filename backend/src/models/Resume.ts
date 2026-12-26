@@ -10,6 +10,8 @@ export interface ResumeDocument {
   fileName: string;
   fileType: ResumeFileType;
   filePath: string;
+  filePublicId: string | null;
+  fileUrl: string | null;
   content: string;
   skills: string[];
   status: ResumeStatus;
@@ -30,7 +32,9 @@ const resumeSchema = new Schema<ResumeDocument>(
     title: { type: String, required: true, trim: true, maxlength: 120 },
     fileName: { type: String, required: true },
     fileType: { type: String, enum: ["pdf", "docx"], required: true },
-    filePath: { type: String, required: true },
+    filePath: { type: String, default: "" },
+    filePublicId: { type: String, default: null },
+    fileUrl: { type: String, default: null },
     content: { type: String, default: "" },
     skills: { type: [String], default: [] },
     status: {
