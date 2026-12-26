@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import path from "node:path";
 
 import env from "../config/env";
+import cloudinary from "../config/cloudinary";
 import { Resume, type ResumeFileType } from "../models/Resume";
 import { ResumeAnalysis } from "../models/ResumeAnalysis";
 import { ResumeVersion } from "../models/ResumeVersion";
@@ -58,6 +59,11 @@ export interface ResumeDetail extends SerializedResume {
   currentVersionId?: string;
 }
 
+interface CloudinaryUploadResult {
+  publicId: string;
+  fileUrl: string;
+}
+
 function detectFileType(file: UploadedResumeFile): ResumeFileType {
   const ext = path.extname(file.originalname).toLowerCase();
   const mime = file.mimetype.toLowerCase();
@@ -89,6 +95,41 @@ function storedFilePath(filePath: string): string {
   return path.isAbsolute(filePath)
     ? filePath
     : path.resolve(process.cwd(), filePath);
+}
+
+// Stream a resume buffer to Cloudinary as a raw asset (PDF/DOCX).
+function uploadResumeToCloudinary(
+  buffer: Buffer,
+  publicId: string
+): Promise<CloudinaryUploadResult> {
+  return new Promise((resolve, reject) => {
+    const uploadStream = cloudinary.uploader.upload_stream(
+      {
+        folder: env.cloudinaryFolder,
+        resource_type: "raw",
+        public_id: publicId,
+        overwrite: false,
+      },
+      (error, result) => {
+        if (error) {
+          reject(new Error(error.message || "Cloudinary upload failed"));
+          return;
+        }
+
+        if (!result || !result.public_id || !result.secure_url) {
+          reject(new Error("Cloudinary upload returned no file metadata"));
+          return;
+        }
+
+        resolve({
+          publicId: result.public_id,
+          fileUrl: result.secure_url,
+        });
+      }
+    );
+
+    uploadStream.end(buffer);
+  });
 }
 
 function serializeResume(
@@ -210,13 +251,15 @@ export async function uploadResume(
       ? rawTitle.trim().slice(0, 120)
       : (originalBase || "Resume").slice(0, 120);
   const safeName = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}.${fileType}`;
-  const relativePath = path
-    .join(env.uploadDir, safeName)
-    .replace(/\\/g, "/");
-  const absolutePath = storedFilePath(relativePath);
+  let uploadedFile: CloudinaryUploadResult;
 
-  await fs.mkdir(path.dirname(absolutePath), { recursive: true });
-  await fs.writeFile(absolutePath, file.buffer);
+  try {
+    uploadedFile = await uploadResumeToCloudinary(file.buffer, safeName);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error("Failed to upload resume to Cloudinary:", message);
+    throw new ApiError(502, "Failed to upload resume file. Please try again later.");
+  }
 
   let resumeId: mongoose.Types.ObjectId | null = null;
   let versionId: mongoose.Types.ObjectId | null = null;
@@ -227,7 +270,8 @@ export async function uploadResume(
       title,
       fileName: path.basename(file.originalname).slice(0, 255),
       fileType,
-      filePath: relativePath,
+      filePublicId: uploadedFile.publicId,
+      fileUrl: uploadedFile.fileUrl,
       content,
       skills: Array.isArray(parsedSections.skills)
         ? parsedSections.skills.filter(
@@ -266,7 +310,15 @@ export async function uploadResume(
 
     return serializeResume(resume, 1);
   } catch (error) {
-    await fs.unlink(absolutePath).catch(() => undefined);
+    await cloudinary.uploader
+      .destroy(uploadedFile.publicId, { resource_type: "raw" })
+      .catch((destroyError: unknown) => {
+        const message =
+          destroyError instanceof Error
+            ? destroyError.message
+            : String(destroyError);
+        console.error("Failed to roll back Cloudinary upload:", message);
+      });
 
     if (versionId) {
       await ResumeVersion.deleteOne({ _id: versionId }).catch(() => undefined);
@@ -467,6 +519,16 @@ export async function deleteResume(
 
   await ResumeVersion.deleteMany({ resumeId: resume._id, userId });
 
+  if (resume.filePublicId) {
+    await cloudinary.uploader
+      .destroy(resume.filePublicId, { resource_type: "raw" })
+      .catch((error: unknown) => {
+        const message = error instanceof Error ? error.message : String(error);
+        console.error("Failed to delete Cloudinary resume file:", message);
+      });
+  }
+
+  // Legacy resumes uploaded before Cloudinary still live on local disk.
   if (resume.filePath) {
     await fs.unlink(storedFilePath(resume.filePath)).catch(() => undefined);
   }
