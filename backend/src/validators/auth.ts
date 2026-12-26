@@ -33,7 +33,31 @@ export const changePasswordSchema = z
     path: ["newPassword"],
   });
 
+export const forgotPasswordSchema = z.object({
+  email: emailSchema,
+});
+
+export const resetPasswordSchema = z.object({
+  token: z
+    .string()
+    .trim()
+    .min(1, "Reset token is required")
+    .max(256, "Reset token is too long"),
+  newPassword: passwordSchema,
+});
+
+export const oauthExchangeSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .min(1, "OAuth exchange code is required")
+    .max(4096, "OAuth exchange code is too long"),
+});
+
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+export type OAuthExchangeInput = z.infer<typeof oauthExchangeSchema>;

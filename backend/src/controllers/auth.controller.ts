@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 
 import {
   changePassword,
+  exchangeOAuthCode,
   getCurrentUser,
   loginUser,
   logoutUser,
@@ -9,10 +10,18 @@ import {
   registerUser,
   updateProfile,
 } from "../services/auth.service";
+import {
+  requestPasswordReset,
+  resetPassword as resetPasswordWithToken,
+} from "../services/passwordReset.service";
+import { clearAuthCookies } from "../services/token.service";
 import type {
   ChangePasswordInput,
+  ForgotPasswordInput,
   LoginInput,
+  OAuthExchangeInput,
   RegisterInput,
+  ResetPasswordInput,
   UpdateProfileInput,
 } from "../validators/auth";
 import ApiError from "../utils/ApiError";
@@ -81,5 +90,31 @@ export const updatePassword = asyncHandler(
       res
     );
     res.json({ message: "Password changed" });
+  }
+);
+
+export const forgotPassword = asyncHandler(
+  async (req: Request, res: Response): Promise<void> => {
+    await requestPasswordReset(req.body as ForgotPasswordInput);
+    res.json({
+      message:
+        "If an account with that email exists, a password reset link has been sent.",
+    });
+  }
+);
+
+export const resetPassword = asyncHandler(
+  async (req: Request, res: Response): Promise<void> => {
+    await resetPasswordWithToken(req.body as ResetPasswordInput);
+    clearAuthCookies(res);
+    res.json({ message: "Password reset successful" });
+  }
+);
+
+export const exchangeOAuth = asyncHandler(
+  async (req: Request, res: Response): Promise<void> => {
+    const input = req.body as OAuthExchangeInput;
+    const user = await exchangeOAuthCode(input.code, req, res);
+    res.json({ user });
   }
 );

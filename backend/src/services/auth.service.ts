@@ -10,6 +10,7 @@ import {
 import { User, type AuthProvider, type UserDocument, type UserRole } from "../models/User";
 import ApiError from "../utils/ApiError";
 import { toId } from "../utils/ownership";
+import { consumeOAuthExchangeCode } from "./oauth/oauth.service";
 import {
   clearAuthCookies,
   issueSession,
@@ -276,6 +277,30 @@ export async function changePassword(
 
   const meta = requestMeta(req);
   await issueSession(user, res, meta.userAgent, meta.ipAddress);
+}
+
+// Exchange a single-use OAuth code for the same HttpOnly session cookies as login.
+export async function exchangeOAuthCode(
+  code: string,
+  req: Request,
+  res: Response
+): Promise<SerializedUser> {
+  const userId = await consumeOAuthExchangeCode(code);
+
+  if (!userId) {
+    throw ApiError.unauthorized("Invalid or expired OAuth exchange code");
+  }
+
+  const user = await User.findById(userId);
+
+  if (!user || !user.isActive) {
+    throw ApiError.unauthorized("Invalid or expired OAuth exchange code");
+  }
+
+  const meta = requestMeta(req);
+  await issueSession(user, res, meta.userAgent, meta.ipAddress);
+
+  return serializeUser(user);
 }
 
 export function cookieName(): string {

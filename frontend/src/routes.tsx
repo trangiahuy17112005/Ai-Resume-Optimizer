@@ -7,6 +7,9 @@ import { useAuth } from "./context/AuthContext";
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const AuthCallback = lazy(() => import("./pages/AuthCallback"));
 const Landing = lazy(() => import("./pages/Landing"));
 const History = lazy(() => import("./pages/History"));
 const Insights = lazy(() => import("./pages/Insights"));
@@ -53,6 +56,9 @@ const routes = [
   { path: "/", element: withSuspense(<Landing />) },
   { path: "/login", element: withSuspense(<Login />) },
   { path: "/register", element: withSuspense(<Register />) },
+  { path: "/forgot-password", element: withSuspense(<ForgotPassword />) },
+  { path: "/reset-password", element: withSuspense(<ResetPassword />) },
+  { path: "/auth/callback", element: withSuspense(<AuthCallback />) },
   {
     path: "/",
     element: <ProtectedShell />,
