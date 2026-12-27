@@ -16,7 +16,7 @@ function UploadVisual(): ReactElement {
               className="h-7 w-7 rounded-lg flex items-center justify-center text-white"
               style={{
                 background:
-                  "linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%)",
+                  "linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-strong) 100%)",
               }}
             >
               <Upload size={13} strokeWidth={2.4} />
@@ -294,7 +294,7 @@ export function HowItWorks(): ReactElement {
                     className="relative h-14 w-14 rounded-2xl flex items-center justify-center text-white shadow-card"
                     style={{
                       background:
-                        "linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%)",
+                        "linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-strong) 100%)",
                     }}
                   >
                     <Icon size={22} strokeWidth={2} />
@@ -327,7 +327,7 @@ export function HowItWorks(): ReactElement {
                   className="hidden lg:flex absolute top-[112px] -right-[14px] z-10 h-7 w-7 rounded-full items-center justify-center text-white shadow-card"
                   style={{
                     background:
-                      "linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%)",
+                      "linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-strong) 100%)",
                   }}
                   aria-hidden
                 >

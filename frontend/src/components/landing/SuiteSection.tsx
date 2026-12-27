@@ -81,7 +81,7 @@ export function SuiteSection(): ReactElement {
             <span
               style={{
                 backgroundImage:
-                  "linear-gradient(120deg, #2563EB 0%, #1E3A8A 60%, #2563EB 100%)",
+                  "linear-gradient(120deg, var(--accent) 0%, var(--accent-strong) 60%, var(--accent) 100%)",
                 WebkitBackgroundClip: "text",
                 backgroundClip: "text",
                 WebkitTextFillColor: "transparent",
@@ -149,7 +149,7 @@ export function SuiteSection(): ReactElement {
 
             <Link
               to={tool.to}
-              className="relative mt-6 inline-flex items-center justify-between gap-2 h-11 px-4 rounded-full bg-[var(--accent-soft)] text-[var(--accent-strong)] text-[13px] font-semibold hover:bg-[var(--accent)] hover:text-white transition-colors"
+              className="relative mt-6 inline-flex items-center justify-between gap-2 h-11 px-4 rounded-full bg-[var(--accent-soft)] text-[var(--accent-strong)] text-[13px] font-semibold hover:bg-[var(--color-primary)] hover:text-white transition-colors"
             >
               {tool.cta}
               <ArrowRight

@@ -95,7 +95,7 @@ export function TestimonialsSection(): ReactElement {
               "{testimonial.quote}"
             </p>
             <div className="flex items-center gap-3 mt-5 pt-4 border-t border-[var(--border)]">
-              <div className="h-9 w-9 rounded-full bg-[var(--accent-strong)] text-white flex items-center justify-center font-display text-[12px] font-semibold tabular">
+              <div className="h-9 w-9 rounded-full bg-[var(--color-primary)] text-white flex items-center justify-center font-display text-[12px] font-semibold tabular">
                 {testimonial.initials}
               </div>
               <div className="min-w-0">

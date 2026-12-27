@@ -146,7 +146,7 @@ export function FeaturesSection(): ReactElement {
             <span
               style={{
                 backgroundImage:
-                  "linear-gradient(120deg, #2563EB 0%, #1E3A8A 60%, #2563EB 100%)",
+                  "linear-gradient(120deg, var(--accent) 0%, var(--accent-strong) 60%, var(--accent) 100%)",
                 WebkitBackgroundClip: "text",
                 backgroundClip: "text",
                 WebkitTextFillColor: "transparent",

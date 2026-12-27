@@ -76,7 +76,7 @@ export function HeroSection(): ReactElement {
             >
               <Link
                 to={user ? "/dashboard" : "/register"}
-                className="group relative inline-flex items-center gap-2 h-12 px-5 rounded-full font-bold text-[14px] text-ink bg-white shadow-[0_10px_30px_-10px_rgba(0,0,0,0.35)] transition-all hover:bg-ink hover:text-white hover:shadow-[0_14px_36px_-10px_rgba(0,0,0,0.45)] focus-visible:bg-ink focus-visible:text-white active:bg-ink active:text-white active:scale-[0.98]"
+                className="group relative inline-flex items-center gap-2 h-12 px-5 rounded-full font-bold text-[14px] text-[#0f172a] bg-white shadow-[0_10px_30px_-10px_rgba(0,0,0,0.35)] transition-all hover:bg-[var(--color-primary)] hover:text-white hover:shadow-[0_14px_36px_-10px_rgba(0,0,0,0.45)] focus-visible:bg-[var(--color-primary)] focus-visible:text-white active:bg-[var(--color-primary-hover)] active:text-white active:scale-[0.98]"
               >
                 <span className="relative">
                   {user ? "Open dashboard" : "Upload your resume"}
@@ -89,7 +89,7 @@ export function HeroSection(): ReactElement {
 
               <a
                 href="#how-it-works"
-                className="inline-flex items-center gap-2 h-12 px-5 rounded-full font-semibold text-[14px] text-ink bg-white border border-white/70 transition-colors hover:bg-ink hover:text-white hover:border-ink focus-visible:bg-ink focus-visible:text-white focus-visible:border-ink active:bg-ink active:text-white active:border-ink"
+                className="inline-flex items-center gap-2 h-12 px-5 rounded-full font-semibold text-[14px] text-[#0f172a] bg-white border border-white/70 transition-colors hover:bg-[var(--color-primary)] hover:text-white hover:border-[var(--color-primary)] focus-visible:bg-[var(--color-primary)] focus-visible:text-white focus-visible:border-[var(--color-primary)] active:bg-[var(--color-primary-hover)] active:text-white active:border-[var(--color-primary-hover)]"
               >
                 <Play size={13} fill="currentColor" />
                 See how it works
