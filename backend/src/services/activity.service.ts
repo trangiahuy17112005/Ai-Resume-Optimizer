@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 
 import { ActivityLog, type ActivityType } from "../models/ActivityLog";
+import { publishActivity } from "./activityStream.service";
 
 export interface ActivityLogInput {
   type: ActivityType;
@@ -47,7 +48,7 @@ export async function log(
       return;
     }
 
-    await ActivityLog.create({
+    const entry = await ActivityLog.create({
       userId,
       type: input.type,
       title: input.title,
@@ -58,6 +59,8 @@ export async function log(
         : {}),
       ...(input.metadata ? { metadata: input.metadata } : {}),
     });
+
+    publishActivity(userId, serializeActivity(entry));
   } catch (error) {
     console.error("[Activity] Failed to log activity:", error);
   }

@@ -16,6 +16,7 @@ import type { LucideIcon } from "lucide-react";
 import type { ReactElement } from "react";
 
 import { IconButton } from "../ui/IconButton";
+import { useActivityStream } from "../../hooks/useActivityStream";
 import { useHistory } from "../../hooks/useAnalytics";
 import { cn, relativeTime } from "../../lib/utils";
 import type { ActivityItem } from "../../services/analytics";
@@ -60,6 +61,8 @@ function readLastSeen(): number {
 export function NotificationsPopover(): ReactElement {
   const navigate = useNavigate();
   const { data } = useHistory();
+
+  useActivityStream();
   const events: ActivityItem[] = (data ? data.events : []).slice(0, MAX_ITEMS);
 
   const [open, setOpen] = useState(false);
