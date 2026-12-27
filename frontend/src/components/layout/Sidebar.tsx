@@ -1,5 +1,5 @@
 import { Link, NavLink } from "react-router-dom";
-import { Settings, LogOut } from "lucide-react";
+import { Settings, LogOut, Shield } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ReactElement } from "react";
 
@@ -135,6 +135,12 @@ export function Sidebar(): ReactElement {
           {NAV_ENTRIES.map((item) => (
             <NavItem key={item.to} {...item} />
           ))}
+          {user && user.role === "admin" && (
+            <>
+              <div className="my-1 h-px w-8 bg-[var(--border)]" />
+              <NavItem to="/admin" icon={Shield} label="Admin" />
+            </>
+          )}
         </nav>
       </div>
 

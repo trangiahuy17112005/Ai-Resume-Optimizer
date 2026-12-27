@@ -8,6 +8,7 @@ import env from "./config/env";
 import { connectDB } from "./config/db";
 import { notFound, errorHandler } from "./middleware/errorHandler";
 import { verifyOrigin } from "./middleware/originGuard";
+import adminRouter from "./routes/admin";
 import authRouter from "./routes/auth";
 import atsRouter from "./routes/ats";
 import coverLettersRouter from "./routes/coverLetters";
@@ -18,6 +19,7 @@ import insightsRouter from "./routes/insights";
 import interviewsRouter from "./routes/interviews";
 import resumesRouter from "./routes/resumes";
 import versionsRouter from "./routes/versions";
+import { bootstrapAdmins } from "./services/admin.service";
 
 const app = express();
 
@@ -37,6 +39,7 @@ if (!env.isProd) app.use(morgan("dev"));
 
 app.use("/api/health", healthRouter);
 app.use("/api/auth", authRouter);
+app.use("/api/admin", adminRouter);
 app.use("/api/resumes", resumesRouter);
 app.use("/api/versions", versionsRouter);
 app.use("/api/history", historyRouter);
@@ -52,6 +55,7 @@ app.use(errorHandler);
 async function start(): Promise<void> {
   try {
     await connectDB();
+    await bootstrapAdmins();
     app.listen(env.port, () => {
       console.log(`Server listening on http://localhost:${env.port} (${env.nodeEnv})`);
     });

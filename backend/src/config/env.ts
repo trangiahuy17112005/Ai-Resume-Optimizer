@@ -39,6 +39,7 @@ interface AppConfig {
   groqApiKey: string;
   groqModel: string;
   trustProxy: number | false | string;
+  adminEmails: string[];
   isProd: boolean;
 }
 
@@ -118,6 +119,11 @@ const clientOrigins = (process.env.CLIENT_ORIGIN || "http://localhost:5173,http:
   .split(",")
   .map((origin) => origin.trim())
   .filter((origin) => origin.length > 0);
+const adminEmails = (process.env.ADMIN_EMAILS || "")
+  .split(",")
+  .map((email) => email.trim().toLowerCase())
+  .filter((email) => email.length > 0);
+
 const frontendUrl = (
   process.env.FRONTEND_URL ||
   clientOrigins[0] ||
@@ -178,6 +184,7 @@ const env: AppConfig = {
   groqApiKey: process.env.GROQ_API_KEY || "",
   groqModel: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
   trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
+  adminEmails,
   isProd,
 };
 
