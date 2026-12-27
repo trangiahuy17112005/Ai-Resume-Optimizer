@@ -158,9 +158,9 @@ CLOUDINARY_API_SECRET=your_api_secret
 
 GEMINI_API_KEY=your_gemini_api_key_here
 GEMINI_MODEL=gemini-2.5-flash
-# Optional
+
 GROQ_API_KEY=
-# Optional: Google/GitHub OAuth and Gmail password reset
+
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 GITHUB_CLIENT_ID=
