@@ -137,16 +137,54 @@ export function ResumeRow({
     }
   }
 
-  return (
-    <Card
-      onClick={() => nav(`/resumes/${resume.id}`)}
-      className="cursor-pointer flex items-center gap-4"
+  const scoreNode = atsScore != null ? (
+    <span
+      className="inline-flex min-w-[56px] items-baseline justify-end gap-0.5 whitespace-nowrap sm:min-w-[64px]"
+      title="Latest ATS score"
     >
-      <div className="h-12 w-12 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-strong)] flex items-center justify-center shrink-0">
-        <FileText size={18} />
-      </div>
+      <span className="tabular-nums text-sm font-semibold text-emerald-600 [[data-theme=dark]_&]:text-emerald-400">
+        {atsScore}
+      </span>
+      <span className="text-xs font-normal text-slate-400">/100</span>
+    </span>
+  ) : (
+    <span
+      className="inline-flex min-w-[56px] justify-end whitespace-nowrap text-xs text-slate-400 sm:min-w-[64px]"
+      title="Not analyzed yet"
+    >
+      No score
+    </span>
+  );
 
-      <div className="flex-1 min-w-0">
+  const versionsNode = (
+    <span className="inline-flex min-w-[86px] items-center justify-end gap-1 whitespace-nowrap text-[11px] font-medium text-[var(--ink-muted)]">
+      <Layers size={11} className="opacity-70" />
+      {versionCount} version{(versionCount > 1 ? ("s") : (""))}
+    </span>
+  );
+
+  function renderDeleteButton(visibility: string): ReactElement {
+    return (
+      <button
+        onClick={remove}
+        disabled={del.isPending}
+        className={`${visibility} h-9 w-9 shrink-0 rounded-full hover:bg-[var(--surface-2)] items-center justify-center text-[var(--ink-muted)] hover:text-[var(--danger)] transition-colors`}
+        title="Delete"
+        aria-label="Delete resume"
+      >
+        <Trash2 size={15} />
+      </button>
+    );
+  }
+
+  return (
+    <Card onClick={() => nav(`/resumes/${resume.id}`)} className="cursor-pointer">
+      <div className="flex items-center gap-3 sm:gap-4">
+        <div className="hidden h-12 w-12 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-strong)] sm:flex items-center justify-center shrink-0">
+          <FileText size={18} />
+        </div>
+
+        <div className="flex-1 min-w-0">
         {isEditing ? (
           <div
             className="flex items-center gap-1.5"
@@ -211,59 +249,43 @@ export function ResumeRow({
             {titleError}
           </div>
         )}
-        <div className="text-xs text-[var(--ink-muted)] mt-0.5">
-          Updated {relativeTime(resume.updatedAt)}
+          <div className="text-xs text-[var(--ink-muted)] mt-0.5">
+            Updated {relativeTime(resume.updatedAt)}
+          </div>
         </div>
-      </div>
 
-      <div className="flex items-center justify-end gap-3 shrink-0">
-        {atsScore != null ? (
-          <span
-            className="inline-flex min-w-[64px] items-baseline justify-end gap-0.5 whitespace-nowrap"
-            title="Latest ATS score"
+        <div className="hidden sm:flex items-center justify-end gap-3 shrink-0">
+          {scoreNode}
+          {versionsNode}
+        </div>
+
+        {!isEditing && (
+          <button
+            onClick={startEditing}
+            disabled={update.isPending}
+            className="hidden sm:flex h-9 w-9 shrink-0 rounded-full hover:bg-[var(--surface-2)] items-center justify-center text-[var(--ink-muted)] hover:text-[var(--accent-strong)] transition-colors"
+            title="Edit"
+            aria-label="Edit resume title"
           >
-            <span className="tabular-nums text-sm font-semibold text-emerald-600 [[data-theme=dark]_&]:text-emerald-400">
-              {atsScore}
-            </span>
-            <span className="text-xs font-normal text-slate-400">/100</span>
-          </span>
-        ) : (
-          <span
-            className="inline-flex min-w-[64px] justify-end whitespace-nowrap text-xs text-slate-400"
-            title="Not analyzed yet"
-          >
-            No score
-          </span>
+            <Pencil size={15} />
+          </button>
         )}
 
-        <span className="inline-flex min-w-[86px] items-center justify-end gap-1 whitespace-nowrap text-[11px] font-medium text-[var(--ink-muted)]">
-          <Layers size={11} className="opacity-70" />
-          {versionCount} version{(versionCount > 1 ? ("s") : (""))}
-        </span>
+        {renderDeleteButton("hidden sm:flex")}
+
+        <ChevronRight
+          size={16}
+          className="hidden sm:block shrink-0 text-[var(--ink-muted)]"
+        />
       </div>
 
-      {!isEditing && (
-        <button
-          onClick={startEditing}
-          disabled={update.isPending}
-          className="h-9 w-9 rounded-full hover:bg-[var(--surface-2)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--accent-strong)] transition-colors"
-          title="Edit"
-          aria-label="Edit resume title"
-        >
-          <Pencil size={15} />
-        </button>
-      )}
-
-      <button
-        onClick={remove}
-        disabled={del.isPending}
-        className="h-9 w-9 rounded-full hover:bg-[var(--surface-2)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--danger)] transition-colors"
-        title="Delete"
-      >
-        <Trash2 size={15} />
-      </button>
-
-      <ChevronRight size={16} className="text-[var(--ink-muted)]" />
+      <div className="mt-3 flex items-center justify-between gap-2 border-t border-[var(--border)] pt-3 sm:hidden">
+        <div className="flex items-center gap-3 min-w-0">
+          {scoreNode}
+          {versionsNode}
+        </div>
+        {renderDeleteButton("flex")}
+      </div>
 
       <DeleteResumeDialog
         open={isDeleteDialogOpen}

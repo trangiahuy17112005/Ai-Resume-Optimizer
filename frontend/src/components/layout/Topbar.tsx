@@ -1,4 +1,4 @@
-import { Search, Sun, Moon } from "lucide-react";
+import { Menu, Search, Sun, Moon } from "lucide-react";
 import type { ReactElement } from "react";
 
 import { IconButton } from "../ui/IconButton";
@@ -8,9 +8,13 @@ import { NotificationsPopover } from "./NotificationsPopover";
 
 interface TopbarProps {
   onOpenPalette: () => void;
+  onOpenMobileNav: () => void;
 }
 
-export function Topbar({ onOpenPalette }: TopbarProps): ReactElement {
+export function Topbar({
+  onOpenPalette,
+  onOpenMobileNav,
+}: TopbarProps): ReactElement {
   const { theme, toggle } = useTheme();
   const { user } = useAuth();
   const namePart = (user ? (user.name.split(" ")[0]) : (""));
@@ -21,17 +25,27 @@ export function Topbar({ onOpenPalette }: TopbarProps): ReactElement {
     /Mac|iPhone|iPad/i.test(navigator.platform);
 
   return (
-    <header className="flex items-start justify-between gap-6 mb-4">
-      <div>
-        <h1 className="font-display text-[clamp(22px,2.4vw,30px)] font-semibold leading-tight text-[var(--ink)]">
-          Hello, {firstName}.
-        </h1>
-        <p className="text-sm text-[var(--ink-muted)] mt-0.5">
-          Sharpen your resume with calm, focused AI insights.
-        </p>
+    <header className="flex items-start justify-between gap-3 sm:gap-6 mb-4">
+      <div className="flex items-start gap-3 min-w-0">
+        <IconButton
+          onClick={onOpenMobileNav}
+          title="Open navigation"
+          aria-label="Open navigation"
+          className="md:hidden shrink-0"
+        >
+          <Menu size={16} />
+        </IconButton>
+        <div className="min-w-0">
+          <h1 className="font-display text-[clamp(22px,2.4vw,30px)] font-semibold leading-tight text-[var(--ink)]">
+            Hello, {firstName}.
+          </h1>
+          <p className="text-sm text-[var(--ink-muted)] mt-0.5">
+            Sharpen your resume with calm, focused AI insights.
+          </p>
+        </div>
       </div>
 
-      <div className="flex items-center gap-3 shrink-0">
+      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
         <button
           type="button"
           onClick={onOpenPalette}

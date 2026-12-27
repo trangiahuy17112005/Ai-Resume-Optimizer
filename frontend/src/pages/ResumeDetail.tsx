@@ -355,7 +355,7 @@ export default function ResumeDetail(): ReactElement {
               onChange={handleSelectVersion}
             />
           </div>
-          <div className="flex items-center gap-3 flex-1 min-w-[280px] max-w-[520px]">
+          <div className="flex w-full flex-col gap-3 sm:flex-1 sm:min-w-[280px] sm:max-w-[520px] sm:flex-row sm:items-center">
             <Input
               placeholder="Target role (optional, e.g. Senior Frontend Engineer)"
               value={targetRole}
@@ -368,7 +368,7 @@ export default function ResumeDetail(): ReactElement {
               size="lg"
               onClick={runAnalyze}
               disabled={analyze.isPending || !activeVersionId}
-              className="shrink-0"
+              className="w-full shrink-0 sm:w-auto"
             >
               {analyze.isPending ? (
                 <>

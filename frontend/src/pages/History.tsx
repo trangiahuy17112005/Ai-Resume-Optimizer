@@ -254,7 +254,7 @@ function HistorySkeleton(): ReactElement {
   return (
     <div className="space-y-6">
       <Skeleton className="h-10 w-1/3 rounded-2xl" />
-      <Skeleton className="h-11 w-[420px] rounded-full" />
+      <Skeleton className="h-11 w-full max-w-[420px] rounded-full" />
       {Array.from({ length: 3 }).map((_value, index) => (
         <div key={index} className="space-y-3">
           <Skeleton className="h-4 w-24 rounded-full" />

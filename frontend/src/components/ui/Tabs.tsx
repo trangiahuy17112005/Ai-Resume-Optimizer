@@ -52,7 +52,7 @@ export function TabsList({ children, className }: TabsListProps): ReactElement {
   return (
     <div
       className={cn(
-        "inline-flex items-center gap-1 bg-[var(--surface-2)] border border-[var(--border)] p-1 rounded-full",
+        "inline-flex max-w-full items-center gap-1 overflow-x-auto bg-[var(--surface-2)] border border-[var(--border)] p-1 rounded-full",
         className
       )}
     >
@@ -78,7 +78,7 @@ export function TabsTrigger({
     <button
       onClick={() => ctx.onValueChange(value)}
       className={cn(
-        "relative px-3.5 h-8 text-xs font-medium rounded-full transition-colors",
+        "relative shrink-0 whitespace-nowrap px-3.5 h-8 text-xs font-medium rounded-full transition-colors",
         active
           ? "text-white"
           : "text-[var(--ink-muted)] hover:text-[var(--ink)]",
