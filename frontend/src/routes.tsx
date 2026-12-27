@@ -21,6 +21,7 @@ const ResumeDetailPage = lazy(() => import("./pages/ResumeDetail"));
 const AtsMatch = lazy(() => import("./pages/AtsMatch"));
 const CoverLetters = lazy(() => import("./pages/CoverLetters"));
 const Interview = lazy(() => import("./pages/Interview"));
+const Admin = lazy(() => import("./pages/Admin"));
 
 // Loading fallback displayed while a page is being loaded
 function PageLoading() {
@@ -51,6 +52,17 @@ function ProtectedShell() {
   return <AppShell />;
 }
 
+// Only admins can open the admin dashboard; everyone else goes back to their dashboard.
+function AdminRoute(): ReactElement {
+  const { user } = useAuth();
+
+  if (!user || user.role !== "admin") {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return withSuspense(<Admin />);
+}
+
 // Define application routes
 const routes = [
   { path: "/", element: withSuspense(<Landing />) },
@@ -74,6 +86,7 @@ const routes = [
       { path: "ats-match", element: withSuspense(<AtsMatch />) },
       { path: "cover-letters", element: withSuspense(<CoverLetters />) },
       { path: "interview", element: withSuspense(<Interview />) },
+      { path: "admin", element: <AdminRoute /> },
     ],
   },
   { path: "*", element: <Navigate to="/" replace /> },
