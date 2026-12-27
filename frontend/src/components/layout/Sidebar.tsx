@@ -1,28 +1,12 @@
 import { Link, NavLink } from "react-router-dom";
-import {
-  LayoutGrid,
-  FileText,
-  BarChart3,
-  Layers,
-  History,
-  Target,
-  Mail,
-  Bot,
-  Settings,
-  LogOut,
-} from "lucide-react";
+import { Settings, LogOut } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ReactElement } from "react";
 
 import { cn } from "../../lib/utils";
 import { useAuth } from "../../context/AuthContext";
 import AILogo from "./AILogo";
-
-interface NavEntry {
-  to: string;
-  icon: LucideIcon;
-  label: string;
-}
+import { NAV_ENTRIES } from "./navigation";
 
 interface NavItemProps {
   to: string;
@@ -36,17 +20,6 @@ interface ActionRowProps {
   onClick?: () => void;
   to?: string;
 }
-
-const NAV: NavEntry[] = [
-  { to: "/dashboard", icon: LayoutGrid, label: "Dashboard" },
-  { to: "/resumes", icon: FileText, label: "Resumes" },
-  { to: "/versions", icon: Layers, label: "Versions" },
-  { to: "/ats-match", icon: Target, label: "ATS Match" },
-  { to: "/cover-letters", icon: Mail, label: "Cover Letter" },
-  { to: "/interview", icon: Bot, label: "Interview" },
-  { to: "/insights", icon: BarChart3, label: "Insights" },
-  { to: "/history", icon: History, label: "History" },
-];
 
 const ROW_BASE =
   "relative flex items-center h-11 w-11 rounded-2xl overflow-hidden " +
@@ -159,7 +132,7 @@ export function Sidebar(): ReactElement {
         </Link>
 
         <nav className="flex flex-col items-center gap-1.5">
-          {NAV.map((item) => (
+          {NAV_ENTRIES.map((item) => (
             <NavItem key={item.to} {...item} />
           ))}
         </nav>

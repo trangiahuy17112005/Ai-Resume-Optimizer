@@ -2,11 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  BarChart3,
   Bell,
   Bot,
   Download,
   Mail,
-  Sparkles,
   PenLine,
   Target,
   Upload,
@@ -31,7 +31,7 @@ interface ActivityToneMap {
 
 const ICONS: ActivityIconMap = {
   upload: Upload,
-  analyze: Sparkles,
+  analyze: BarChart3,
   rewrite: PenLine,
   export: Download,
   match: Target,
@@ -126,7 +126,7 @@ export function NotificationsPopover(): ReactElement {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute right-0 top-[52px] z-40 w-[380px] rounded-3xl bg-[var(--surface)] border border-[var(--border)] shadow-hover overflow-hidden"
+            className="absolute right-0 top-[52px] z-40 w-[380px] max-w-[calc(100vw-2rem)] rounded-3xl bg-[var(--surface)] border border-[var(--border)] shadow-hover overflow-hidden"
             role="dialog"
             aria-label="Notifications"
           >

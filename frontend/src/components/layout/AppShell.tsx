@@ -4,15 +4,19 @@ import { AnimatePresence, motion } from "framer-motion";
 import type { ReactElement } from "react";
 
 import { Sidebar } from "./Sidebar";
+import { MobileNav } from "./MobileNav";
 import { Topbar } from "./Topbar";
 import { CommandPalette } from "./CommandPalette";
 
 export function AppShell(): ReactElement {
   const location = useLocation();
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const openPalette = useCallback((): void => setPaletteOpen(true), []);
   const closePalette = useCallback((): void => setPaletteOpen(false), []);
+  const openMobileNav = useCallback((): void => setMobileNavOpen(true), []);
+  const closeMobileNav = useCallback((): void => setMobileNavOpen(false), []);
 
   useEffect((): void => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
@@ -36,13 +40,17 @@ export function AppShell(): ReactElement {
   useEffect((): void => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPaletteOpen(false);
+    setMobileNavOpen(false);
   }, [location.pathname]);
 
   return (
     <div className="min-h-screen flex bg-[var(--bg)]">
       <Sidebar />
       <main className="flex-1 min-w-0 w-full max-w-[1760px] mx-auto px-6 md:px-8 py-4 md:py-5">
-        <Topbar onOpenPalette={openPalette} />
+        <Topbar
+          onOpenPalette={openPalette}
+          onOpenMobileNav={openMobileNav}
+        />
         <AnimatePresence mode="wait">
           <motion.div
             key={location.pathname}
@@ -56,6 +64,7 @@ export function AppShell(): ReactElement {
         </AnimatePresence>
       </main>
       <CommandPalette open={paletteOpen} onClose={closePalette} />
+      <MobileNav open={mobileNavOpen} onClose={closeMobileNav} />
     </div>
   );
 }

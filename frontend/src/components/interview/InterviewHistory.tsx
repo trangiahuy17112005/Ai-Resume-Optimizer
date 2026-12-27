@@ -59,9 +59,9 @@ export function InterviewHistory({
           <Card
             key={session.id}
             onClick={() => onSelect(session.id)}
-            className="cursor-pointer flex items-center gap-4"
+            className="cursor-pointer flex items-center gap-3 sm:gap-4"
           >
-            <div className="h-12 w-12 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-strong)] flex items-center justify-center shrink-0">
+            <div className="hidden h-12 w-12 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-strong)] sm:flex items-center justify-center shrink-0">
               <Bot size={18} />
             </div>
 
@@ -117,7 +117,7 @@ export function InterviewHistory({
 
             <ChevronRight
               size={16}
-              className="text-[var(--ink-muted)] shrink-0"
+              className="hidden sm:block text-[var(--ink-muted)] shrink-0"
             />
           </Card>
         );
