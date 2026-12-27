@@ -194,7 +194,7 @@ export function DashboardPreviewSection(): ReactElement {
               <div className="flex justify-center text-[var(--ink-muted)]">
                 <ArrowRight size={16} />
               </div>
-              <div className="rounded-xl bg-[var(--accent-soft)] border border-[rgba(37,99,235,0.22)] p-3">
+              <div className="rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/25 p-3">
                 <div className="text-[9px] uppercase tracking-wide text-[var(--accent)] font-semibold mb-1">
                   Rewritten
                 </div>
@@ -337,8 +337,8 @@ function AreaChart(): ReactElement {
     <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-[140px]">
       <defs>
         <linearGradient id="dpAreaGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#2563EB" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="#2563EB" stopOpacity="0" />
+          <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
         </linearGradient>
       </defs>
       <motion.path
@@ -352,7 +352,7 @@ function AreaChart(): ReactElement {
       <motion.path
         d={path}
         fill="none"
-        stroke="#2563EB"
+        stroke="var(--accent)"
         strokeWidth="2.5"
         strokeLinecap="round"
         initial={{ pathLength: 0 }}
@@ -366,8 +366,8 @@ function AreaChart(): ReactElement {
           cx={i * stepX}
           cy={h - (p / 100) * h}
           r="3.5"
-          fill="#FFFFFF"
-          stroke="#2563EB"
+          fill="var(--surface)"
+          stroke="var(--accent)"
           strokeWidth="2"
         />
       ))}
